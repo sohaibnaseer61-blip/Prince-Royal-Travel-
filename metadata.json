@@ -1,0 +1,6 @@
+{
+  "name": "Armenia Luxury Travel & Car Rental",
+  "description": "Prince Royal Travel — luxury car rental, private chauffeur, airport transfers, tour packages, hotel, flight, and visa assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
