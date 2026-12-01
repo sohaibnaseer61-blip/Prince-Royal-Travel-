@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { SupportedCurrency } from './CurrencyContext';
 
 export interface BookingPreset {
   serviceType?: string;
@@ -6,8 +7,11 @@ export interface BookingPreset {
   pickupLocation?: string;
   destination?: string;
   pickupDate?: string;
+  pickupTime?: string;
   returnDate?: string;
   passengers?: string;
+  preferredCurrency?: SupportedCurrency;
+  paymentMethod?: string;
   notes?: string;
 }
 

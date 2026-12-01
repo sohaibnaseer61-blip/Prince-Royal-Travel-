@@ -1,0 +1,72 @@
+{
+  "version": "0.4",
+  "title": "Page 4 — Armenia Tour Packages",
+  "type": "page",
+  "content": [
+    {
+      "id": "pr_tp_hero_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_tp_hero_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_tp_hero_w",
+              "elType": "widget",
+              "widgetType": "pr_hero_widget",
+              "settings": {
+                "eyebrow": "Holiday · Family · Honeymoon · Private · Worldwide",
+                "headline": "Armenia & International Tour Packages",
+                "description": "Tailored multi-day holidays, family escapes, couple & honeymoon retreats, weekend mountain itineraries, and worldwide outbound trips with flexible currency quotes.",
+                "primary_cta_label": "Request Custom Package Quote"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_tp_grid_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_tp_grid_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_tp_grid_w",
+              "elType": "widget",
+              "widgetType": "pr_tour_packages_widget",
+              "settings": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_tp_form_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_tp_form_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_tp_form_w",
+              "elType": "widget",
+              "widgetType": "pr_booking_currency_widget",
+              "settings": { "heading": "Customize Your Armenia or Worldwide Package" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

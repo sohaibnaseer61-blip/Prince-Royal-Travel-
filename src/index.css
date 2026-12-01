@@ -5,16 +5,20 @@
     --font-display: 'Playfair Display', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --color-obsidian: #0A0D12;
-    --color-navy: #0B172A;
-    --color-gold: #C59B43;
-    --color-gold-light: #DFBA69;
-    --color-canvas: #F8F9FA;
+    --color-royal-navy: #071B3A;
+    --color-luxury-gold: #C9A24A;
+    --color-gold-bright: #DFBA69;
+    --color-pure-white: #FFFFFF;
+    --color-charcoal: #151515;
+    --color-soft-grey: #F5F6F8;
   }
 
-  html {
+  html, body {
     font-family: var(--font-sans);
+    background-color: #F5F6F8;
+    color: #151515;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {

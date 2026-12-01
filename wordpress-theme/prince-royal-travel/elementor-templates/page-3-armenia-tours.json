@@ -1,0 +1,92 @@
+{
+  "version": "0.4",
+  "title": "Page 3 — Armenia Travel & Tours",
+  "type": "page",
+  "content": [
+    {
+      "id": "pr_at_hero_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_at_hero_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_at_hero_w",
+              "elType": "widget",
+              "widgetType": "pr_hero_widget",
+              "settings": {
+                "eyebrow": "Private Sightseeing & EVN Airport Transfers",
+                "headline": "Armenia Travel, Sightseeing & Transfers",
+                "description": "Private guided day tours across Yerevan, Lake Sevan, Garni Temple, Geghard Monastery, Dilijan, Tsaghkadzor, and Tatev Monastery alongside flight, hotel, and visa concierge.",
+                "primary_cta_label": "Plan My Armenia Tour"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_at_dest_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_at_dest_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_at_dest_w",
+              "elType": "widget",
+              "widgetType": "pr_armenia_destinations_widget",
+              "settings": { "heading": "Signature Armenia Sightseeing Landmarks" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_at_map_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_at_map_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_at_map_w",
+              "elType": "widget",
+              "widgetType": "pr_yerevan_map_widget",
+              "settings": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_at_form_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_at_form_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_at_form_w",
+              "elType": "widget",
+              "widgetType": "pr_booking_currency_widget",
+              "settings": { "heading": "Book Private Armenia Tour or EVN Airport Transfer" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

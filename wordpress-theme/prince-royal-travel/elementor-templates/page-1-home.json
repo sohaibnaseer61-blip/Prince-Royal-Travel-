@@ -1,0 +1,152 @@
+{
+  "version": "0.4",
+  "title": "Page 1 — Prince Royal Home",
+  "type": "page",
+  "content": [
+    {
+      "id": "pr_sec_hero",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_hero",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_hero",
+              "elType": "widget",
+              "widgetType": "pr_hero_widget",
+              "settings": {
+                "eyebrow": "Prince Royal Travel Rental LLC · Yerevan, Armenia",
+                "headline": "Travel More... Live Better...",
+                "description": "Luxury & economy car rentals, Zvartnots Airport (EVN) transfers, private Armenia sightseeing tours, Halal dining hospitality, and Armenia Business Setup.",
+                "primary_cta_label": "Book Car or Tour"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_sec_svc",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_svc",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_svc",
+              "elType": "widget",
+              "widgetType": "pr_services_widget",
+              "settings": { "heading": "Travel, Car Rental & Concierge Services" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_sec_fleet",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_fleet",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_fleet",
+              "elType": "widget",
+              "widgetType": "pr_fleet_widget",
+              "settings": { "heading": "Featured Rental Vehicle Categories" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_sec_dests",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_dests",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_dests",
+              "elType": "widget",
+              "widgetType": "pr_armenia_destinations_widget",
+              "settings": { "heading": "Explore Armenia Highlights" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_sec_halal_biz",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_hb",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_hb",
+              "elType": "widget",
+              "widgetType": "pr_halal_business_widget",
+              "settings": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_sec_booking",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_booking",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_booking",
+              "elType": "widget",
+              "widgetType": "pr_booking_currency_widget",
+              "settings": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_sec_map",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_col_map",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_w_map",
+              "elType": "widget",
+              "widgetType": "pr_yerevan_map_widget",
+              "settings": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,16 @@
-import { Mail, MapPin, PhoneCall } from 'lucide-react';
+import { Globe, Mail, MapPin, PhoneCall, ShieldCheck } from 'lucide-react';
+import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
-import { SERVICES } from '../data/services';
-import { SITE_CONFIG } from '../data/siteConfig';
+import { useSiteContent } from '../context/SiteContentContext';
+import { MAIN_NAVIGATION, SITE_CONFIG } from '../data/siteConfig';
 import { CallNowButton, WhatsAppButton } from './ActionButtons';
 import { BrandLogo } from './BrandLogo';
+import { SocialBrandIcon } from './SocialBrandIcons';
 
 export function Footer() {
   const { navigate } = useRouter();
+  const { settings, phoneHref, emailHref, socialChannels } = useSiteContent();
+  const { currency, setCurrency } = useCurrency();
 
   const linkClick = (e: React.MouseEvent, path: string) => {
     e.preventDefault();
@@ -14,141 +18,157 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#0A0D12] text-white border-t border-white/10">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <footer className="bg-[#071B3A] text-white border-t border-[#C9A24A]/30">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-white/10">
-          {/* Brand & Direct Contact */}
-          <div className="lg:col-span-4 space-y-5">
-            <div>
-              <a
-                href="/"
-                onClick={(e) => linkClick(e, '/')}
-                className="inline-flex flex-col items-start gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] rounded-2xl"
-              >
-                <BrandLogo variant="plaque" />
-                <span className="font-display text-xl font-semibold bg-gradient-to-r from-white via-[#F6E4B0] to-[#DFBA69] bg-clip-text text-transparent tracking-tight">
-                  {SITE_CONFIG.companyName}
+          {/* Column 1: Official Brand & Contact */}
+          <div className="lg:col-span-5 space-y-5">
+            <a
+              href="/"
+              onClick={(e) => linkClick(e, '/')}
+              className="inline-flex flex-col items-start gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] rounded-2xl"
+            >
+              <BrandLogo variant="plaque" />
+              <div>
+                <span className="block font-display text-xl sm:text-2xl font-semibold text-white tracking-tight">
+                  {settings.company_name}
                 </span>
-              </a>
-              <p className="mt-2.5 text-sm text-white/70 leading-relaxed max-w-sm">
-                Prince Royal Travel — car rental, private chauffeur, airport transfers,
-                and curated Caucasus journeys operating across Armenia.
-              </p>
-            </div>
+                <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24A] mt-0.5">
+                  {SITE_CONFIG.tagline}
+                </span>
+              </div>
+            </a>
 
-            <div className="space-y-2.5 text-sm text-white/80">
+            <p className="text-sm text-white/75 leading-relaxed max-w-md">
+              Trusted in Yerevan, Armenia for self-drive &amp; chauffeur car rentals, 24/7
+              Zvartnots Airport transfers, Armenia sightseeing tours, international packages, Halal
+              dining coordination, and business setup support.
+            </p>
+
+            <div className="space-y-2.5 text-sm text-white/85">
               <div className="flex items-center gap-2.5">
-                <PhoneCall className="w-4 h-4 text-[#C59B43] shrink-0" aria-hidden="true" />
+                <PhoneCall className="w-4 h-4 text-[#C9A24A] shrink-0" aria-hidden="true" />
                 <a
-                  href={SITE_CONFIG.phoneHref}
-                  className="font-mono-num font-medium text-white hover:text-[#DFBA69] transition-colors"
+                  href={phoneHref}
+                  className="font-mono-num font-semibold text-white hover:text-[#DFBA69] transition-colors"
                 >
-                  {SITE_CONFIG.phoneDisplay}
+                  {settings.phone_display} (WhatsApp &amp; Voice)
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#C59B43] shrink-0" aria-hidden="true" />
-                <span className="text-white/70">{SITE_CONFIG.emailPlaceholder}</span>
+                <Mail className="w-4 h-4 text-[#C9A24A] shrink-0" aria-hidden="true" />
+                <a href={emailHref} className="text-white/85 hover:text-[#DFBA69] transition-colors">
+                  {settings.email}
+                </a>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#C59B43] shrink-0 mt-0.5" aria-hidden="true" />
-                <span className="text-white/70">{SITE_CONFIG.addressPlaceholder}</span>
+                <MapPin className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="text-white/75">
+                  {settings.location} · {settings.hours}
+                </span>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-1">
               <CallNowButton variant="gold" label="Call Now" />
-              <WhatsAppButton variant="glass" label="WhatsApp Us" />
+              <WhatsAppButton variant="glass" label="WhatsApp Desk" />
             </div>
           </div>
 
-          {/* Main Website Pages (All 11 Pages) */}
+          {/* Column 2: The 5 Official Pages */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="font-sans text-sm font-semibold text-white tracking-wide">
-              Company &amp; Travel Desk
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A24A]">
+              Explore Our 5 Main Pages
             </h3>
-            <ul className="space-y-2 text-sm text-white/70">
-              {[
-                { label: 'Home', path: '/' },
-                { label: 'About Us', path: '/about-us' },
-                { label: 'Our Services', path: '/our-services' },
-                { label: 'Armenia Tour Packages', path: '/armenia-tour-packages' },
-                { label: 'Car Rental', path: '/car-rental' },
-                { label: 'Luxury Car Rental', path: '/luxury-car-rental' },
-                { label: 'Airport Transfers', path: '/airport-transfers' },
-                { label: 'Hotel Booking', path: '/hotel-booking' },
-                { label: 'Flight Booking', path: '/flight-booking' },
-                { label: 'Visa Assistance', path: '/visa-assistance' },
-                { label: 'Contact Us', path: '/contact-us' },
-              ].map((item) => (
+            <ul className="space-y-2.5 text-sm text-white/80">
+              {MAIN_NAVIGATION.map((item) => (
                 <li key={item.path}>
                   <a
                     href={item.path}
                     onClick={(e) => linkClick(e, item.path)}
-                    className="hover:text-[#DFBA69] transition-colors"
+                    className="hover:text-[#C9A24A] transition-colors block py-0.5"
                   >
                     {item.label}
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
 
-          {/* All 12 Dedicated Service Pages */}
-          <div className="lg:col-span-5 space-y-4">
-            <h3 className="font-sans text-sm font-semibold text-white tracking-wide">
-              12 Dedicated Services in Armenia
-            </h3>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-white/70">
-              {SERVICES.map((svc) => (
-                <li key={svc.id}>
-                  <a
-                    href={`/services/${svc.slug}`}
-                    onClick={(e) => linkClick(e, `/services/${svc.slug}`)}
-                    className="hover:text-[#DFBA69] transition-colors flex items-center gap-2"
-                  >
-                    <span className="font-mono-num text-xs text-[#C59B43]">
-                      {svc.number}.
-                    </span>
-                    <span>{svc.shortName}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div className="pt-4 border-t border-white/10">
-              <p className="text-xs text-white/55 mb-2">
-                Social Channels (Editable Placeholders)
+            <div className="pt-4 border-t border-white/10 space-y-2">
+              <p className="text-xs text-white/60 flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+                <span>Currency Preferences</span>
               </p>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-white/75">
-                {SITE_CONFIG.socialLinks.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate('/contact-us');
-                    }}
-                    className="hover:text-[#DFBA69] transition-colors underline underline-offset-4"
+              <div className="flex flex-wrap gap-1.5">
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    onClick={() => setCurrency(c.code as SupportedCurrency)}
+                    className={`px-2.5 py-1 rounded text-xs font-mono-num font-semibold cursor-pointer border ${
+                      currency === c.code
+                        ? 'bg-[#C9A24A] text-[#071B3A] border-[#C9A24A]'
+                        : 'bg-white/5 text-white/75 border-white/15 hover:border-[#C9A24A]/50'
+                    }`}
                   >
-                    {social.label}
-                  </a>
+                    {c.code}
+                  </button>
                 ))}
               </div>
             </div>
           </div>
+
+          {/* Column 3: Official Banner Preview, Socials & International Desk */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="rounded-xl overflow-hidden border border-[#C9A24A]/35 bg-[#041024]">
+              <img
+                src={SITE_CONFIG.bannerUrl}
+                alt="Prince Royal Travel Rental LLC official horizontal branding banner"
+                className="w-full h-28 object-cover object-center"
+              />
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A24A] mb-2.5">
+                Official Channels
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs text-white/85">
+                {socialChannels.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 hover:border-[#C9A24A] hover:text-[#DFBA69] transition-colors"
+                  >
+                    <SocialBrandIcon id={social.id} className="w-4 h-4 text-[#C9A24A]" />
+                    <span>{social.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-start gap-2.5 text-xs text-white/70">
+              <ShieldCheck className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                Transparent quote-first settlements in USD, AMD, EUR, or GBP · Pay on arrival in
+                Yerevan, bank invoice, or payment link on request.
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/55">
+        {/* Bottom Copyright & Admin/SEO Strip */}
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/60">
           <p>
-            © {new Date().getFullYear()} {SITE_CONFIG.companyName} ·{' '}
-            {SITE_CONFIG.legalNamePlaceholder} · Operating in Armenia
+            © {new Date().getFullYear()} {settings.company_name} · {SITE_CONFIG.tagline} ·{' '}
+            {settings.location}
           </p>
           <div className="flex items-center gap-5">
             <a
               href="/admin"
               onClick={(e) => linkClick(e, '/admin')}
-              className="text-[#DFBA69] hover:text-white transition-colors font-medium"
+              className="text-[#C9A24A] hover:text-white transition-colors font-medium"
             >
               Admin Portal
             </a>
@@ -167,13 +187,6 @@ export function Footer() {
               className="hover:text-white transition-colors"
             >
               Robots.txt
-            </a>
-            <a
-              href="/contact-us"
-              onClick={(e) => linkClick(e, '/contact-us')}
-              className="hover:text-white transition-colors"
-            >
-              Travel Desk
             </a>
           </div>
         </div>

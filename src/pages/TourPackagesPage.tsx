@@ -1,116 +1,165 @@
-import { Check, Compass, Clock } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, Coins, CreditCard, MapPin } from 'lucide-react';
 import { CityButton, WhatsAppButton } from '../components/ActionButtons';
-import { FinalCtaSection } from '../components/FinalCtaSection';
 import { PageHero } from '../components/PageHero';
 import { ResilientImage } from '../components/ResilientImage';
 import { SeoHead } from '../components/SeoHead';
+import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
-import { ARMENIA_DESTINATIONS } from '../data/destinations';
-import { TOUR_PACKAGES } from '../data/packages';
+import { useSiteContent } from '../context/SiteContentContext';
+import { TOUR_PACKAGES, PackageCategory } from '../data/packages';
 import { IMAGES } from '../data/siteConfig';
 
+const PACKAGE_FILTERS: Array<'All' | PackageCategory> = [
+  'All',
+  'Family',
+  'Couple & Honeymoon',
+  'Private',
+  'Weekend',
+  'Custom',
+  'Worldwide',
+];
+
 export function TourPackagesPage() {
-  const { navigate, openBookingModal } = useRouter();
+  const { openBookingModal } = useRouter();
+  const { settings, getPageMeta } = useSiteContent();
+  const { currency, setCurrency, formatRateDisplay } = useCurrency();
+  const [selectedCategory, setSelectedCategory] = useState<'All' | PackageCategory>('All');
 
-  const breadcrumbs = [
-    { name: 'Home', path: '/' },
-    { name: 'Armenia Tour Packages', path: '/armenia-tour-packages' },
-  ];
+  const meta = getPageMeta('/armenia-tour-packages', {
+    hero_title: 'Armenia Tour Packages',
+    hero_subtitle:
+      'Tailored Armenia holiday packages—family trips, couple & honeymoon escapes, private multi-day tours, weekend itineraries, and worldwide travel planning.',
+    hero_image: IMAGES.tsaghkadzorAlpine,
+    seo_title: 'Armenia Tour Packages | Family, Honeymoon, Private & Multi-Day Holidays',
+    meta_description:
+      'Book private Armenia tour packages covering Yerevan, Lake Sevan, Garni, Geghard, Dilijan, Tsaghkadzor, Tatev, and international destinations.',
+  });
 
-  const faqs = [
-    {
-      question: 'Are Armenia tour packages private for my group or family?',
-      answer:
-        'Yes. We arrange private vehicle and driver itineraries customized to your travel dates, passenger count, and preferred pace across Armenia.',
-    },
-    {
-      question: 'Can airport transfers and hotel assistance be added to a package?',
-      answer:
-        'Yes, Zvartnots International Airport (EVN) pickup and drop-off along with hotel recommendations can be combined into one coordinated itinerary.',
-    },
-  ];
+  const visiblePackages = TOUR_PACKAGES.filter(
+    (pkg) => selectedCategory === 'All' || pkg.category === selectedCategory
+  );
 
   return (
     <>
       <SeoHead
-        title="Armenia Tour Packages | Discover Armenia's Beauty"
-        description="Discover unforgettable Armenia tour packages featuring Yerevan, Lake Sevan, Garni Temple, Geghard Monastery, Dilijan, Khor Virap, and Tatev Monastery."
+        title={meta.seo_title}
+        description={meta.meta_description}
         canonicalPath="/armenia-tour-packages"
-        breadcrumbs={breadcrumbs}
-        faqs={faqs}
-        serviceName="Armenia Tour Packages"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Armenia Tour Packages', path: '/armenia-tour-packages' },
+        ]}
+        serviceName="Armenia & Worldwide Holiday Tour Packages"
       />
 
       <PageHero
-        title="Armenia Tour Packages"
-        subtitle="Discover unforgettable Armenia tour packages featuring historic landmarks, breathtaking mountains, beautiful lakes, cultural attractions, and exciting sightseeing experiences."
-        image={IMAGES.heroArarat}
-        imageAlt="Snow-capped Mount Ararat overlooking historic Armenia hills and black luxury SUV"
-        breadcrumbs={breadcrumbs}
-        primaryCtaLabel="Customize Your Tour"
-        primaryCtaService="Armenia Tour Package"
+        title={meta.hero_title}
+        subtitle={meta.hero_subtitle}
+        image={meta.hero_image}
+        imageAlt="Tsaghkadzor mountain resort cableway overlooking Caucasus peaks in Armenia"
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Armenia Tour Packages', path: '/armenia-tour-packages' },
+        ]}
+        primaryCtaLabel="Request Custom Package Quote"
+        primaryCtaService="Custom Armenia Tour Package"
       />
 
-      {/* Curated Private Itineraries */}
-      <section className="py-16 sm:py-24 bg-[#F8F9FA] text-[#0A0D12]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-slate-200">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#9F7828] mb-2">
-              Private Sightseeing &amp; Multi-Day Circuits
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0A0D12]">
-              Curated Armenia Holiday &amp; Sightseeing Packages
-            </h2>
+      <section className="py-16 sm:py-20 bg-[#F5F6F8]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Controls Row: Category Filters & Multi-Currency Selector */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-2">
+              {PACKAGE_FILTERS.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-[#071B3A] text-[#C9A24A]'
+                      : 'bg-white text-slate-700 border border-slate-200 hover:border-[#C9A24A]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200 self-start">
+              <Coins className="w-3.5 h-3.5 text-[#9E7823] ml-2" aria-hidden="true" />
+              {SUPPORTED_CURRENCIES.map((c) => (
+                <button
+                  key={c.code}
+                  type="button"
+                  onClick={() => setCurrency(c.code as SupportedCurrency)}
+                  className={`px-2.5 py-1 rounded-md font-mono-num text-xs font-semibold cursor-pointer ${
+                    currency === c.code
+                      ? 'bg-[#071B3A] text-[#C9A24A]'
+                      : 'text-slate-600 hover:text-[#071B3A]'
+                  }`}
+                >
+                  {c.code}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {TOUR_PACKAGES.map((pkg) => (
+          {/* Tour Package Showcase Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {visiblePackages.map((pkg) => (
               <article
                 key={pkg.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-xl"
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#C9A24A] transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="aspect-[16/9] bg-[#0B172A] overflow-hidden">
+                  <div className="aspect-[16/9] bg-[#071B3A] overflow-hidden relative">
                     <ResilientImage
                       src={pkg.image}
                       alt={pkg.imageAlt}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="p-6 sm:p-8 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#0B172A]">
-                        <Clock className="w-3.5 h-3.5 text-[#C59B43]" aria-hidden="true" />
-                        {pkg.duration}
+
+                  {/* Multi-Image Thumbnail Strip */}
+                  <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1">
+                    {pkg.galleryImages.map((imgSrc, idx) => (
+                      <div key={`${pkg.id}-g-${idx}`} className="aspect-[16/9] overflow-hidden">
+                        <ResilientImage
+                          src={imgSrc}
+                          alt={`${pkg.title} highlight ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="p-6 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold uppercase tracking-wider text-[#9E7823]">
+                        {pkg.category} · {pkg.duration}
                       </span>
-                      <span className="font-mono-num font-medium text-[#9F7828]">
-                        {pkg.pricePlaceholder}
+                      <span className="font-mono-num font-semibold text-[#071B3A]">
+                        {formatRateDisplay(pkg.pricePlaceholder)}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-2xl font-semibold text-[#0A0D12]">
+                    <h2 className="font-display text-2xl font-semibold text-[#071B3A]">
                       {pkg.title}
-                    </h3>
+                    </h2>
 
-                    <p className="text-xs text-slate-500 flex items-center gap-1.5">
-                      <Compass className="w-3.5 h-3.5 text-[#C59B43] shrink-0" aria-hidden="true" />
+                    <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#C9A24A] shrink-0" aria-hidden="true" />
                       <span>{pkg.routeSummary}</span>
                     </p>
 
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {pkg.description}
-                    </p>
+                    <p className="text-sm text-slate-600 leading-relaxed">{pkg.description}</p>
 
-                    <ul className="space-y-2 pt-2">
+                    <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 pt-1">
                       {pkg.highlights.map((h) => (
-                        <li
-                          key={h}
-                          className="flex items-start gap-2.5 text-sm text-slate-700"
-                        >
-                          <Check
-                            className="w-4 h-4 text-[#C59B43] shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
+                        <li key={h} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -118,92 +167,60 @@ export function TourPackagesPage() {
                   </div>
                 </div>
 
-                <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-slate-100 flex flex-wrap gap-3">
+                <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
                   <CityButton
                     variant="gold"
+                    className="flex-1"
                     onClick={() =>
                       openBookingModal({
-                        serviceType: pkg.title,
-                        destination: pkg.routeSummary,
+                        serviceType: `Tour Package: ${pkg.title}`,
+                        destination: pkg.destination,
+                        preferredCurrency: currency,
                       })
                     }
                   >
-                    Book This Tour
+                    Book / Request Quote
                   </CityButton>
                   <WhatsAppButton
                     variant="navy"
-                    label="WhatsApp Itinerary"
-                    message={`Hello, I would like a quote for the ${pkg.title}.`}
+                    label="WhatsApp Concierge"
+                    message={`Hello ${settings.company_name}, I would like a quote in ${currency} for "${pkg.title}".`}
                   />
                 </div>
               </article>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* Featured Landmarks Strip */}
-      <section className="py-16 sm:py-20 bg-white border-t border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-slate-200">
-            <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A0D12]">
-                Destinations Featured Across Our Packages
-              </h2>
-              <p className="text-sm text-slate-600 mt-1">
-                Combine any of Armenia’s iconic landmarks with a private driver or self-drive SUV.
+          {/* Transparent Booking & Currency Settlement Note */}
+          <div className="rounded-2xl bg-[#071B3A] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[#C9A24A]/35">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A24A] flex items-center gap-1.5">
+                <CreditCard className="w-4 h-4" aria-hidden="true" />
+                <span>Custom Package Pricing &amp; International Settlement</span>
+              </p>
+              <h3 className="font-display text-2xl font-semibold">
+                Every Tour Package is Tailored Around Your Group &amp; Dates
+              </h3>
+              <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                Share your passenger count, hotel preference, and dates—we prepare a clear quote in
+                USD, AMD, EUR, or GBP. Settle upon arrival in Yerevan, via corporate bank invoice, or
+                card link once confirmed.
               </p>
             </div>
             <CityButton
-              variant="animated"
-              icon="arrow"
-              onClick={() => navigate('/services/sightseeing-tours')}
+              variant="gold"
+              onClick={() =>
+                openBookingModal({
+                  serviceType: 'Bespoke Multi-Day Package',
+                  preferredCurrency: currency,
+                })
+              }
             >
-              Sightseeing Tours Service
+              Start Custom Quote
             </CityButton>
           </div>
-
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {ARMENIA_DESTINATIONS.map((d) => (
-              <div
-                key={d.id}
-                className="p-5 rounded-xl bg-[#F8F9FA] border border-slate-200 space-y-2"
-              >
-                <p className="text-xs text-[#9F7828] font-medium">
-                  {d.region} · {d.driveTimeFromYerevan}
-                </p>
-                <h3 className="font-display text-xl font-semibold text-[#0A0D12]">
-                  {d.name}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {d.description}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
-
-      {/* Visible FAQs */}
-      <section className="py-16 bg-[#F8F9FA] border-t border-slate-200">
-        <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A0D12]">
-            Tour Package Questions
-          </h2>
-          <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white rounded-xl px-6">
-            {faqs.map((f) => (
-              <div key={f.question} className="py-5 space-y-1.5">
-                <h3 className="text-base font-semibold text-[#0A0D12]">
-                  {f.question}
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{f.answer}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <FinalCtaSection />
     </>
   );
 }

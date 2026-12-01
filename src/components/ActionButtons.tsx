@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, MessageCircle, PhoneCall } from 'lucide-react';
-import { getWhatsAppUrl, SITE_CONFIG } from '../data/siteConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export type CityButtonVariant =
   | 'gold'
@@ -18,21 +18,22 @@ interface CityButtonProps {
   target?: string;
   rel?: string;
   type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
   className?: string;
   icon?: 'arrow' | 'whatsapp' | 'phone' | 'none';
   ariaLabel?: string;
 }
 
 const VARIANT_CLASSES: Record<CityButtonVariant, string> = {
-  gold: 'bg-gradient-to-r from-[#C59B43] via-[#D8B45E] to-[#B68C35] text-[#0A0D12] font-semibold shadow-sm hover:shadow-md hover:brightness-105 active:scale-[0.99] rounded-lg',
+  gold: 'bg-gradient-to-r from-[#C9A24A] via-[#DFBA69] to-[#B89038] text-[#071B3A] font-semibold shadow-sm hover:shadow-md hover:brightness-105 active:scale-[0.99] rounded-lg',
   blackWhite:
-    'bg-[#0A0D12] text-white border border-[#0A0D12] font-medium shadow-sm hover:bg-white hover:text-[#0A0D12] active:scale-[0.99] rounded-lg',
-  navy: 'bg-[#0B172A] text-white border border-[#1B2F4F] font-medium shadow-sm hover:bg-[#132544] hover:border-[#C59B43]/60 active:scale-[0.99] rounded-lg',
+    'bg-[#151515] text-white border border-[#151515] font-medium shadow-sm hover:bg-white hover:text-[#151515] active:scale-[0.99] rounded-lg',
+  navy: 'bg-[#071B3A] text-white border border-[#16325F] font-medium shadow-sm hover:bg-[#0D2854] hover:border-[#C9A24A]/65 active:scale-[0.99] rounded-lg',
   glass:
     'bg-white/10 backdrop-blur-md text-white border border-white/25 font-medium shadow-sm hover:bg-white/20 hover:border-white/45 active:scale-[0.99] rounded-lg',
   animated:
-    'group bg-transparent text-[#0B172A] border border-slate-300 font-medium hover:border-[#0B172A] hover:bg-[#0B172A] hover:text-white active:scale-[0.99] rounded-lg',
-  cta: 'bg-[#C59B43] text-[#0A0D12] font-semibold shadow-sm hover:bg-[#DFBA69] hover:shadow-md active:scale-[0.99] rounded-xl',
+    'group bg-transparent text-[#071B3A] border border-slate-300 font-medium hover:border-[#071B3A] hover:bg-[#071B3A] hover:text-white active:scale-[0.99] rounded-lg',
+  cta: 'bg-[#C9A24A] text-[#071B3A] font-semibold shadow-sm hover:bg-[#DFBA69] hover:shadow-md active:scale-[0.99] rounded-xl',
 };
 
 export function CityButton({
@@ -43,12 +44,13 @@ export function CityButton({
   target,
   rel,
   type = 'button',
+  disabled = false,
   className = '',
   icon = 'none',
   ariaLabel,
 }: CityButtonProps) {
   const baseClasses =
-    'inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm leading-none whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] focus-visible:ring-offset-2 cursor-pointer min-h-[44px]';
+    'inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm leading-none whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px]';
 
   const iconEl =
     icon === 'arrow' ? (
@@ -84,6 +86,7 @@ export function CityButton({
   return (
     <button
       type={type}
+      disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
       className={combined}
@@ -104,13 +107,14 @@ export function CallNowButton({
   label?: string;
   className?: string;
 }) {
+  const { settings, phoneHref } = useSiteContent();
   return (
     <CityButton
       variant={variant}
-      href={SITE_CONFIG.phoneHref}
+      href={phoneHref}
       icon="phone"
       className={className}
-      ariaLabel={`Call ${SITE_CONFIG.phoneDisplay}`}
+      ariaLabel={`Call ${settings.phone_display}`}
     >
       {label}
     </CityButton>
@@ -128,10 +132,11 @@ export function WhatsAppButton({
   message?: string;
   className?: string;
 }) {
+  const { getWhatsAppHref } = useSiteContent();
   return (
     <CityButton
       variant={variant}
-      href={getWhatsAppUrl(message)}
+      href={getWhatsAppHref(message)}
       target="_blank"
       rel="noopener noreferrer"
       icon="whatsapp"

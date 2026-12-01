@@ -1,0 +1,72 @@
+{
+  "version": "0.4",
+  "title": "Page 2 — Rental Car Services",
+  "type": "page",
+  "content": [
+    {
+      "id": "pr_cr_hero_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_cr_hero_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_cr_hero_w",
+              "elType": "widget",
+              "widgetType": "pr_hero_widget",
+              "settings": {
+                "eyebrow": "Yerevan & Zvartnots Airport (EVN) Car Hire",
+                "headline": "Luxury, Economy & 4x4 Rental Cars",
+                "description": "Self-drive, chauffeur-driven, long-term monthly corporate leases, VIP minivans, and sports bikes with transparent currency display.",
+                "primary_cta_label": "Request Vehicle Availability"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_cr_fleet_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_cr_fleet_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_cr_fleet_w",
+              "elType": "widget",
+              "widgetType": "pr_fleet_widget",
+              "settings": { "heading": "Complete Vehicle Rental Categories" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_cr_form_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_cr_form_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_cr_form_w",
+              "elType": "widget",
+              "widgetType": "pr_booking_currency_widget",
+              "settings": { "heading": "Car Rental Inquiry & Pickup Scheduling" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

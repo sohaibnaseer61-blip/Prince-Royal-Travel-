@@ -303,16 +303,17 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
 
-  // Content Security Policy tuned for Vite SPA + Google Fonts + local assets + inline SVG crown favicon
+  // Content Security Policy tuned for Vite SPA + Google Fonts + Google Maps Platform + Vercel Analytics + local assets
   res.setHeader(
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://va.vercel-scripts.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob:",
-      "connect-src 'self' ws: wss:",
+      "img-src 'self' data: blob: https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com",
+      "connect-src 'self' ws: wss: https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+      "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -323,7 +324,9 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
 }
 
 // Secure image upload via Magic-Byte inspection & path confinement
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+const UPLOADS_DIR = process.env.VERCEL
+  ? path.resolve('/tmp', 'prince-royal-uploads')
+  : path.resolve(process.cwd(), 'uploads');
 
 export function ensureUploadsDir(): string {
   if (!fs.existsSync(UPLOADS_DIR)) {

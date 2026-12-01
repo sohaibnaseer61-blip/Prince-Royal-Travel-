@@ -2,17 +2,24 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
+  Briefcase,
   CalendarCheck,
   Car,
   CheckCircle2,
   Clock,
   Download,
+  Eye,
+  EyeOff,
+  FileText,
+  Globe,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Mail,
   Menu,
   MessageSquare,
   Search,
+  Settings,
   ShieldCheck,
   Upload,
   Users,
@@ -24,10 +31,20 @@ import { CityButton } from '../../components/ActionButtons';
 import { ResilientImage } from '../../components/ResilientImage';
 import { SeoHead } from '../../components/SeoHead';
 import { useRouter } from '../../context/RouterContext';
+import { PAYMENT_METHODS, SUPPORTED_CURRENCIES } from '../../context/CurrencyContext';
+import { SiteSettingsMap, useSiteContent } from '../../context/SiteContentContext';
 import { apiRequest } from '../../lib/apiClient';
 import { AdminAuthScreen, AdminUser } from './AdminAuthScreen';
 
-type AdminTab = 'overview' | 'bookings' | 'inquiries' | 'fleet' | 'security';
+type AdminTab =
+  | 'overview'
+  | 'bookings'
+  | 'inquiries'
+  | 'pages'
+  | 'services'
+  | 'fleet'
+  | 'settings'
+  | 'security';
 
 interface BookingRecord {
   id: number;
@@ -39,8 +56,13 @@ interface BookingRecord {
   pickup_location: string;
   destination: string;
   pickup_date: string;
+  pickup_time?: string;
   return_date: string;
   passengers: string;
+  preferred_currency?: string;
+  payment_method?: string;
+  quoted_amount?: string;
+  payment_status?: string;
   notes: string;
   status: 'Pending' | 'Confirmed' | 'Cancelled';
   internal_notes: string;
@@ -111,12 +133,52 @@ interface OverviewPayload {
     newInquiries: number;
     totalRegisteredUsers: number;
     totalVehicles: number;
+    awaitingQuotePayments?: number;
+    paidBookings?: number;
   };
   recentBookings: BookingRecord[];
   recentInquiries: InquiryRecord[];
   vehicleBreakdown: Array<{ label: string; count: number }>;
   dailySeries: Array<{ date: string; bookings: number; inquiries: number }>;
   recentActivity: AuditLogRecord[];
+}
+
+interface CmsPageRecord {
+  slug: string;
+  name: string;
+  hero_title: string;
+  hero_subtitle: string;
+  hero_image: string;
+  seo_title: string;
+  meta_description: string;
+  updated_at: string;
+}
+
+interface CmsServiceRecord {
+  slug: string;
+  number: string;
+  short_name: string;
+  h1: string;
+  category: 'Car & Mobility' | 'Tours & Transfers' | 'Travel Concierge';
+  seo_lead: string;
+  cta_label: string;
+  image_url: string;
+  image_alt: string;
+  seo_title: string;
+  meta_description: string;
+  is_active: number;
+  updated_at: string;
+}
+
+interface WebsiteInfoPayload {
+  adminEmail: string;
+  adminUsername: string;
+  pageCount: number;
+  serviceCount: number;
+  fleetCount: number;
+  smtpConfigured: boolean;
+  resendConfigured: boolean;
+  envPasscodeConfigured: boolean;
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -146,6 +208,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export function AdminDashboardPage() {
   const { navigate } = useRouter();
+  const { refreshSiteContent } = useSiteContent();
 
   // In-memory session token ONLY (never localStorage or sessionStorage)
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -171,7 +234,12 @@ export function AdminDashboardPage() {
   const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
   const [editBookingStatus, setEditBookingStatus] = useState<'Pending' | 'Confirmed' | 'Cancelled'>('Pending');
   const [editBookingNotes, setEditBookingNotes] = useState('');
+  const [editBookingCurrency, setEditBookingCurrency] = useState('USD');
+  const [editBookingPayMethod, setEditBookingPayMethod] = useState('Pay on Arrival (Yerevan Desk)');
+  const [editBookingQuotedAmount, setEditBookingQuotedAmount] = useState('');
+  const [editBookingPayStatus, setEditBookingPayStatus] = useState('Quote Pending');
   const [savingBooking, setSavingBooking] = useState(false);
+  const [downloadingWpTheme, setDownloadingWpTheme] = useState(false);
 
   // Inquiries state
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
@@ -187,6 +255,40 @@ export function AdminDashboardPage() {
   const [editingFleet, setEditingFleet] = useState<FleetRecord | null>(null);
   const [savingFleet, setSavingFleet] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  // Pages, Services, Site Settings & Website Info CMS state
+  const [cmsPages, setCmsPages] = useState<CmsPageRecord[]>([]);
+  const [editingPage, setEditingPage] = useState<CmsPageRecord | null>(null);
+  const [savingPage, setSavingPage] = useState(false);
+
+  const [cmsServices, setCmsServices] = useState<CmsServiceRecord[]>([]);
+  const [editingService, setEditingService] = useState<CmsServiceRecord | null>(null);
+  const [savingService, setSavingService] = useState(false);
+
+  const [cmsSettings, setCmsSettings] = useState<SiteSettingsMap>({
+    company_name: '',
+    phone_display: '',
+    email: '',
+    location: '',
+    hours: '',
+    hero_title: '',
+    hero_subtitle: '',
+    hero_description: '',
+    hero_image: '',
+    tiktok_url: '',
+    youtube_url: '',
+    facebook_url: '',
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [websiteInfo, setWebsiteInfo] = useState<WebsiteInfoPayload | null>(null);
+
+  // Admin Account Password/Email Change state
+  const [credEmail, setCredEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [savingCreds, setSavingCreds] = useState(false);
 
   // Users & Audit state
   const [registeredUsers, setRegisteredUsers] = useState<RegisteredUserRecord[]>([]);
@@ -258,6 +360,23 @@ export function AdminDashboardPage() {
     setAuditLogs(data.auditLogs || []);
   }, [authToken]);
 
+  const loadSiteCms = useCallback(async () => {
+    if (!authToken) return;
+    const data = await apiRequest<{
+      settings: SiteSettingsMap;
+      pages: CmsPageRecord[];
+      services: CmsServiceRecord[];
+      websiteInfo: WebsiteInfoPayload;
+    }>('/api/admin/site-content', { authToken });
+    setCmsSettings(data.settings);
+    setCmsPages(data.pages || []);
+    setCmsServices(data.services || []);
+    setWebsiteInfo(data.websiteInfo || null);
+    if (data.websiteInfo?.adminEmail) {
+      setCredEmail(data.websiteInfo.adminEmail);
+    }
+  }, [authToken]);
+
   useEffect(() => {
     if (!authToken) return;
     setBannerError('');
@@ -265,8 +384,20 @@ export function AdminDashboardPage() {
     if (activeTab === 'bookings') loadBookings().catch((e) => setBannerError(e.message));
     if (activeTab === 'inquiries') loadInquiries().catch((e) => setBannerError(e.message));
     if (activeTab === 'fleet') loadFleet().catch((e) => setBannerError(e.message));
+    if (activeTab === 'pages' || activeTab === 'services' || activeTab === 'settings') {
+      loadSiteCms().catch((e) => setBannerError(e.message));
+    }
     if (activeTab === 'security') loadUsersAndAudit().catch((e) => setBannerError(e.message));
-  }, [authToken, activeTab, loadOverview, loadBookings, loadInquiries, loadFleet, loadUsersAndAudit]);
+  }, [
+    authToken,
+    activeTab,
+    loadOverview,
+    loadBookings,
+    loadInquiries,
+    loadFleet,
+    loadSiteCms,
+    loadUsersAndAudit,
+  ]);
 
   const handleSignOut = async () => {
     try {
@@ -286,6 +417,10 @@ export function AdminDashboardPage() {
     setSelectedBooking(b);
     setEditBookingStatus(b.status);
     setEditBookingNotes(b.internal_notes || '');
+    setEditBookingCurrency(b.preferred_currency || 'USD');
+    setEditBookingPayMethod(b.payment_method || 'Pay on Arrival (Yerevan Desk)');
+    setEditBookingQuotedAmount(b.quoted_amount || '');
+    setEditBookingPayStatus(b.payment_status || 'Quote Pending');
   };
 
   const handleSaveBooking = async (e: React.FormEvent) => {
@@ -302,13 +437,17 @@ export function AdminDashboardPage() {
           body: {
             status: editBookingStatus,
             internalNotes: editBookingNotes,
+            preferredCurrency: editBookingCurrency,
+            paymentMethod: editBookingPayMethod,
+            quotedAmount: editBookingQuotedAmount,
+            paymentStatus: editBookingPayStatus,
           },
         }
       );
       setSelectedBooking(resp.booking);
       await loadBookings();
       await loadOverview();
-      flashSuccess(`Booking ${resp.booking.reference_code} updated (${resp.booking.status}).`);
+      flashSuccess(`Booking ${resp.booking.reference_code} updated (${resp.booking.status} · ${resp.booking.payment_status || 'Quote Pending'}).`);
     } catch (err) {
       setBannerError(err instanceof Error ? err.message : 'Unable to update booking.');
     } finally {
@@ -360,6 +499,34 @@ export function AdminDashboardPage() {
       flashSuccess('Bookings exported to CSV.');
     } catch (err) {
       setBannerError(err instanceof Error ? err.message : 'Unable to export CSV.');
+    }
+  };
+
+  const handleDownloadWpTheme = async () => {
+    if (!authToken) return;
+    setDownloadingWpTheme(true);
+    setBannerError('');
+    try {
+      const res = await fetch('/api/admin/wordpress-theme/download', {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (!res.ok) {
+        throw new Error('Unable to package WordPress & Elementor theme ZIP.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'prince-royal-travel-elementor-theme.zip';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      flashSuccess('Downloaded prince-royal-travel-elementor-theme.zip with modular Elementor widgets & 5 page templates.');
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'WordPress theme download failed.');
+    } finally {
+      setDownloadingWpTheme(false);
     }
   };
 
@@ -465,6 +632,190 @@ export function AdminDashboardPage() {
     }
   };
 
+  const uploadImageToServer = async (file: File): Promise<string> => {
+    if (!authToken) throw new Error('Not authenticated.');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      throw new Error('Please select a JPEG, PNG, or WebP image file.');
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      throw new Error('Image file size must be 2 MB or less.');
+    }
+    const dataBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Failed to read image file.'));
+      reader.readAsDataURL(file);
+    });
+    const uploaded = await apiRequest<{ publicUrl: string }>('/api/admin/upload', {
+      method: 'POST',
+      authToken,
+      body: { dataBase64 },
+    });
+    return uploaded.publicUrl;
+  };
+
+  const handlePageImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingPage) return;
+    setUploadingImage(true);
+    setBannerError('');
+    try {
+      const url = await uploadImageToServer(file);
+      setEditingPage({ ...editingPage, hero_image: url });
+      flashSuccess('Page banner image uploaded. Click Save Page Changes to publish.');
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Image upload failed.');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleSavePage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPage || !authToken) return;
+    setSavingPage(true);
+    setBannerError('');
+    try {
+      await apiRequest('/api/admin/pages', {
+        method: 'PATCH',
+        authToken,
+        body: {
+          slug: editingPage.slug,
+          hero_title: editingPage.hero_title,
+          hero_subtitle: editingPage.hero_subtitle,
+          hero_image: editingPage.hero_image,
+          seo_title: editingPage.seo_title,
+          meta_description: editingPage.meta_description,
+        },
+      });
+      setEditingPage(null);
+      await loadSiteCms();
+      await refreshSiteContent();
+      flashSuccess(`Page "${editingPage.name}" content & SEO metadata saved.`);
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Unable to save page.');
+    } finally {
+      setSavingPage(false);
+    }
+  };
+
+  const handleServiceImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingService) return;
+    setUploadingImage(true);
+    setBannerError('');
+    try {
+      const url = await uploadImageToServer(file);
+      setEditingService({ ...editingService, image_url: url });
+      flashSuccess('Service photo uploaded. Click Save Service to publish.');
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Image upload failed.');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleSaveService = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingService || !authToken) return;
+    setSavingService(true);
+    setBannerError('');
+    try {
+      await apiRequest(`/api/admin/services/${editingService.slug}`, {
+        method: 'PATCH',
+        authToken,
+        body: {
+          short_name: editingService.short_name,
+          h1: editingService.h1,
+          category: editingService.category,
+          seo_lead: editingService.seo_lead,
+          cta_label: editingService.cta_label,
+          image_url: editingService.image_url,
+          seo_title: editingService.seo_title,
+          meta_description: editingService.meta_description,
+          is_active: Boolean(editingService.is_active),
+        },
+      });
+      setEditingService(null);
+      await loadSiteCms();
+      await refreshSiteContent();
+      flashSuccess(`Service "${editingService.short_name}" updated on website.`);
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Unable to save service.');
+    } finally {
+      setSavingService(false);
+    }
+  };
+
+  const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    setBannerError('');
+    try {
+      const url = await uploadImageToServer(file);
+      setCmsSettings((prev) => ({ ...prev, hero_image: url }));
+      flashSuccess('Homepage hero photo uploaded. Click Save Site & Contact Settings to publish.');
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Image upload failed.');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authToken) return;
+    setSavingSettings(true);
+    setBannerError('');
+    try {
+      const resp = await apiRequest<{ settings: SiteSettingsMap }>('/api/admin/settings', {
+        method: 'PATCH',
+        authToken,
+        body: cmsSettings,
+      });
+      setCmsSettings(resp.settings);
+      await refreshSiteContent();
+      flashSuccess('Contact information, homepage hero content, and social links updated across the website.');
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Unable to save settings.');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleUpdateCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authToken) return;
+    setSavingCreds(true);
+    setBannerError('');
+    try {
+      const resp = await apiRequest<{ success: boolean; email: string }>(
+        '/api/admin/auth/change-password',
+        {
+          method: 'POST',
+          authToken,
+          body: {
+            email: credEmail.trim(),
+            currentPassword,
+            newPassword: newPassword || undefined,
+          },
+        }
+      );
+      setCurrentPassword('');
+      setNewPassword('');
+      if (adminUser) {
+        setAdminUser({ ...adminUser, email: resp.email });
+      }
+      await loadSiteCms();
+      flashSuccess('Administrator email & security credentials updated.');
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : 'Unable to update credentials.');
+    } finally {
+      setSavingCreds(false);
+    }
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#0A0D12] text-white flex items-center justify-center">
@@ -497,7 +848,10 @@ export function AdminDashboardPage() {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'bookings', label: 'Bookings', icon: CalendarCheck },
     { id: 'inquiries', label: 'Inquiries', icon: MessageSquare },
+    { id: 'pages', label: 'Pages & SEO', icon: FileText },
+    { id: 'services', label: 'Services', icon: Briefcase },
     { id: 'fleet', label: 'Fleet & Listings', icon: Car },
+    { id: 'settings', label: 'Site & Contact', icon: Settings },
     { id: 'security', label: 'Users & Audit', icon: ShieldCheck },
   ];
 
@@ -505,7 +859,10 @@ export function AdminDashboardPage() {
     overview: 'Dashboard Overview',
     bookings: 'Booking Management',
     inquiries: 'Customer Inquiries',
+    pages: 'Website Pages & SEO',
+    services: 'Manage Services',
     fleet: 'Fleet & Rental Listings',
+    settings: 'Contact Info & Website Settings',
     security: 'Customers & Security Audit',
   };
 
@@ -571,7 +928,9 @@ export function AdminDashboardPage() {
           <div className="p-4 border-t border-white/10 space-y-2">
             <div className="px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10">
               <p className="text-xs text-[#DFBA69] font-medium">Signed In</p>
-              <p className="text-sm font-semibold text-white truncate">{adminUser.username}</p>
+              <p className="text-sm font-semibold text-white truncate">
+                {adminUser.email || adminUser.username}
+              </p>
             </div>
             <button
               type="button"
@@ -612,18 +971,26 @@ export function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               {activeTab === 'bookings' && (
                 <CityButton variant="navy" onClick={handleExportCsv}>
                   <span className="inline-flex items-center gap-1.5">
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    <span>Export CSV</span>
+                    <span className="hidden sm:inline">Export CSV</span>
                   </span>
                 </CityButton>
               )}
               <CityButton variant="gold" onClick={() => navigate('/')}>
                 Public Site
               </CityButton>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
             </div>
           </header>
 
@@ -676,7 +1043,8 @@ export function AdminDashboardPage() {
                     </p>
                     <p className="text-xs text-slate-600 font-mono-num">
                       {overview?.stats.pendingBookings ?? 0} Pending ·{' '}
-                      {overview?.stats.confirmedBookings ?? 0} Confirmed
+                      {overview?.stats.confirmedBookings ?? 0} Confirmed ·{' '}
+                      {overview?.stats.paidBookings ?? 0} Settled
                     </p>
                   </div>
 
@@ -1022,6 +1390,7 @@ export function AdminDashboardPage() {
                           <th className="py-3 px-4">Customer</th>
                           <th className="py-3 px-4">Service &amp; Vehicle</th>
                           <th className="py-3 px-4">Pickup / Return</th>
+                          <th className="py-3 px-4">Currency &amp; Settlement</th>
                           <th className="py-3 px-4">Status</th>
                           <th className="py-3 px-4 text-right">Actions</th>
                         </tr>
@@ -1029,7 +1398,7 @@ export function AdminDashboardPage() {
                       <tbody className="divide-y divide-slate-100 text-sm">
                         {bookings.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-10 text-center text-slate-500">
+                            <td colSpan={7} className="py-10 text-center text-slate-500">
                               No booking records match your current filter.
                             </td>
                           </tr>
@@ -1050,7 +1419,16 @@ export function AdminDashboardPage() {
                                 </p>
                               </td>
                               <td className="py-3 px-4 font-mono-num text-xs text-slate-700 whitespace-nowrap">
-                                {b.pickup_date} → {b.return_date}
+                                {b.pickup_date}{b.pickup_time ? ` (${b.pickup_time})` : ''} → {b.return_date}
+                              </td>
+                              <td className="py-3 px-4">
+                                <p className="font-mono-num text-xs font-semibold text-[#0B172A]">
+                                  {b.preferred_currency || 'USD'}
+                                  {b.quoted_amount ? ` · ${b.quoted_amount}` : ''}
+                                </p>
+                                <p className="text-[11px] text-slate-500">
+                                  {b.payment_status || 'Quote Pending'}
+                                </p>
                               </td>
                               <td className="py-3 px-4">
                                 <StatusBadge status={b.status} />
@@ -1173,6 +1551,99 @@ export function AdminDashboardPage() {
               </div>
             )}
 
+            {/* TAB 4A: WEBSITE PAGES & SEO */}
+            {activeTab === 'pages' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {cmsPages.map((pg) => (
+                  <article
+                    key={pg.slug}
+                    className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="aspect-[16/9] bg-[#0B172A] overflow-hidden relative">
+                        <ResilientImage
+                          src={pg.hero_image}
+                          alt={pg.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#0B172A]/90 text-[#DFBA69] font-mono-num text-[11px] font-semibold">
+                          {pg.slug}
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-2">
+                        <h3 className="font-display text-xl font-semibold text-[#0A0D12]">
+                          {pg.name}
+                        </h3>
+                        <p className="text-xs font-semibold text-[#0B172A] line-clamp-1">
+                          Hero: {pg.hero_title}
+                        </p>
+                        <p className="text-xs text-slate-600 line-clamp-2">{pg.hero_subtitle}</p>
+                        <div className="pt-2 border-t border-slate-100 space-y-1">
+                          <p className="text-[11px] font-semibold text-slate-700 truncate">
+                            SEO Title: <span className="font-normal text-slate-500">{pg.seo_title}</span>
+                          </p>
+                          <p className="text-[11px] text-slate-500 line-clamp-2">
+                            Meta: {pg.meta_description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-5 pt-3 border-t border-slate-100 flex items-center justify-end">
+                      <CityButton variant="navy" onClick={() => setEditingPage({ ...pg })}>
+                        Edit Content, Photo &amp; SEO
+                      </CityButton>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {/* TAB 4B: MANAGE SERVICES */}
+            {activeTab === 'services' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {cmsServices.map((svc) => (
+                  <article
+                    key={svc.slug}
+                    className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="aspect-[16/10] bg-[#0B172A] overflow-hidden relative">
+                        <ResilientImage
+                          src={svc.image_url}
+                          alt={svc.image_alt}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#0B172A]/90 text-[#DFBA69] font-mono-num text-[11px] font-semibold">
+                          #{svc.number} · {svc.category}
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-2">
+                        <h3 className="font-display text-xl font-semibold text-[#0A0D12]">
+                          {svc.short_name}
+                        </h3>
+                        <p className="text-xs text-slate-600 line-clamp-2">{svc.seo_lead}</p>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          SEO: {svc.seo_title}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="p-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <span
+                        className={`text-xs font-semibold ${
+                          svc.is_active ? 'text-emerald-700' : 'text-amber-700'
+                        }`}
+                      >
+                        {svc.is_active ? 'Active on Site' : 'Hidden'}
+                      </span>
+                      <CityButton variant="navy" onClick={() => setEditingService({ ...svc })}>
+                        Edit Service &amp; Photo
+                      </CityButton>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
             {/* TAB 4: FLEET & LISTINGS */}
             {activeTab === 'fleet' && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1211,6 +1682,402 @@ export function AdminDashboardPage() {
                     </div>
                   </article>
                 ))}
+              </div>
+            )}
+
+            {/* TAB 4C: SITE, CONTACT, WEBSITE INFO & ADMIN CREDENTIALS */}
+            {activeTab === 'settings' && (
+              <div className="space-y-6">
+                {/* Website Information Card */}
+                <div className="p-6 rounded-xl bg-[#0B172A] text-white grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="p-4 rounded-xl bg-white/[0.05] border border-white/10">
+                    <p className="text-xs text-[#DFBA69] font-semibold inline-flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Website Domain / Pages</span>
+                    </p>
+                    <p className="font-mono-num text-lg font-semibold mt-1">
+                      {websiteInfo?.pageCount ?? cmsPages.length} Active Pages
+                    </p>
+                    <p className="text-xs text-white/70 mt-0.5 truncate">
+                      {typeof window !== 'undefined' ? window.location.origin : ''}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-white/[0.05] border border-white/10">
+                    <p className="text-xs text-[#DFBA69] font-semibold">Services &amp; Fleet</p>
+                    <p className="font-mono-num text-lg font-semibold mt-1">
+                      {websiteInfo?.serviceCount ?? cmsServices.length} Services ·{' '}
+                      {websiteInfo?.fleetCount ?? 6} Fleet Classes
+                    </p>
+                    <p className="text-xs text-white/70 mt-0.5">Live synced with public website</p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-white/[0.05] border border-white/10">
+                    <p className="text-xs text-[#DFBA69] font-semibold">Admin Account</p>
+                    <p className="text-sm font-semibold mt-1 truncate">
+                      {websiteInfo?.adminEmail || adminUser.email || adminUser.username}
+                    </p>
+                    <p className="text-xs text-white/70 mt-0.5">scrypt-hashed + Bearer session</p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-white/[0.05] border border-white/10">
+                    <p className="text-xs text-[#DFBA69] font-semibold">Email Delivery Status</p>
+                    <p className="text-sm font-semibold mt-1">
+                      {websiteInfo?.smtpConfigured || websiteInfo?.resendConfigured
+                        ? 'SMTP / Resend Ready'
+                        : 'Pending SMTP/Resend Key'}
+                    </p>
+                    <p className="text-xs text-white/70 mt-0.5">
+                      For reset codes &amp; booking alerts
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* Contact Information, Hero & Social URLs Form */}
+                  <form
+                    onSubmit={handleSaveSettings}
+                    className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 space-y-5"
+                  >
+                    <div>
+                      <h2 className="font-display text-xl font-semibold text-[#0B172A]">
+                        Contact Information, Homepage Content &amp; Social Links
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Updates appear immediately on your Homepage, Header Strip, Footer, Contact Us page, and WhatsApp buttons.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="st-name" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Company Name
+                        </label>
+                        <input
+                          id="st-name"
+                          type="text"
+                          required
+                          value={cmsSettings.company_name}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, company_name: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="st-phone" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Phone &amp; WhatsApp Number
+                        </label>
+                        <input
+                          id="st-phone"
+                          type="text"
+                          required
+                          value={cmsSettings.phone_display}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, phone_display: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="st-email" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Official Contact Email
+                        </label>
+                        <input
+                          id="st-email"
+                          type="email"
+                          required
+                          value={cmsSettings.email}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, email: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="st-loc" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Business Location
+                        </label>
+                        <input
+                          id="st-loc"
+                          type="text"
+                          required
+                          value={cmsSettings.location}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, location: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label htmlFor="st-hours" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Office Hours Label
+                        </label>
+                        <input
+                          id="st-hours"
+                          type="text"
+                          required
+                          value={cmsSettings.hours}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, hours: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200 space-y-4">
+                      <h3 className="text-sm font-semibold text-[#0B172A]">
+                        Homepage Hero Content &amp; Banner Image
+                      </h3>
+
+                      <div className="flex items-center gap-4">
+                        <div className="w-28 h-18 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                          <ResilientImage
+                            src={cmsSettings.hero_image}
+                            alt="Homepage Hero Banner"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="hero-image-upload"
+                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0B172A] text-white text-xs font-semibold hover:bg-[#132544] cursor-pointer"
+                          >
+                            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{uploadingImage ? 'Uploading...' : 'Upload Homepage Hero Photo'}</span>
+                          </label>
+                          <input
+                            id="hero-image-upload"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleHeroImageUpload}
+                            className="hidden"
+                          />
+                          <p className="text-[11px] text-slate-500">JPEG, PNG, or WebP (max 2 MB)</p>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="st-htitle" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Homepage Headline
+                        </label>
+                        <input
+                          id="st-htitle"
+                          type="text"
+                          required
+                          value={cmsSettings.hero_title}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, hero_title: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="st-hsub" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Homepage Tagline
+                        </label>
+                        <input
+                          id="st-hsub"
+                          type="text"
+                          required
+                          value={cmsSettings.hero_subtitle}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, hero_subtitle: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="st-hdesc" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Homepage Intro Paragraph
+                        </label>
+                        <textarea
+                          id="st-hdesc"
+                          rows={3}
+                          value={cmsSettings.hero_description}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, hero_description: e.target.value })
+                          }
+                          className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200 grid grid-cols-1 gap-3">
+                      <h3 className="text-sm font-semibold text-[#0B172A]">Social Media URLs</h3>
+                      <div>
+                        <label htmlFor="st-tt" className="block text-xs font-semibold text-slate-700 mb-1">
+                          TikTok URL
+                        </label>
+                        <input
+                          id="st-tt"
+                          type="url"
+                          value={cmsSettings.tiktok_url}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, tiktok_url: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="st-yt" className="block text-xs font-semibold text-slate-700 mb-1">
+                          YouTube URL
+                        </label>
+                        <input
+                          id="st-yt"
+                          type="url"
+                          value={cmsSettings.youtube_url}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, youtube_url: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="st-fb" className="block text-xs font-semibold text-slate-700 mb-1">
+                          Facebook URL
+                        </label>
+                        <input
+                          id="st-fb"
+                          type="url"
+                          value={cmsSettings.facebook_url}
+                          onChange={(e) =>
+                            setCmsSettings({ ...cmsSettings, facebook_url: e.target.value })
+                          }
+                          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-xs font-mono-num focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2 flex justify-end">
+                      <CityButton type="submit" variant="gold">
+                        {savingSettings ? 'Saving Settings...' : 'Save Site & Contact Settings'}
+                      </CityButton>
+                    </div>
+                  </form>
+
+                  {/* Update Admin Email & Password Card */}
+                  <form
+                    onSubmit={handleUpdateCredentials}
+                    className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 space-y-4 self-start"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <KeyRound className="w-5 h-5 text-[#C59B43]" aria-hidden="true" />
+                      <div>
+                        <h2 className="font-display text-xl font-semibold text-[#0B172A]">
+                          Admin Account &amp; Password
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Update your login Gmail address or set a new password.
+                        </p>
+                      </div>
+                    </div>
+
+                    {websiteInfo?.envPasscodeConfigured ? (
+                      <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                        Admin password is currently controlled by the server{' '}
+                        <span className="font-mono-num font-semibold">ADMIN_PASSCODE</span>{' '}
+                        environment variable. Clear it to manage credentials here.
+                      </div>
+                    ) : (
+                      <>
+                        <div>
+                          <label htmlFor="cred-email" className="block text-xs font-semibold text-slate-700 mb-1">
+                            Administrator Gmail / Email
+                          </label>
+                          <input
+                            id="cred-email"
+                            type="email"
+                            required
+                            value={credEmail}
+                            onChange={(e) => setCredEmail(e.target.value)}
+                            className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                          />
+                        </div>
+
+                        <div>
+                          <label htmlFor="cred-cur" className="block text-xs font-semibold text-slate-700 mb-1">
+                            Current Password (Required)
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="cred-cur"
+                              type={showCurrentPw ? 'text' : 'password'}
+                              required
+                              value={currentPassword}
+                              onChange={(e) => setCurrentPassword(e.target.value)}
+                              className="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowCurrentPw((p) => !p)}
+                              aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 cursor-pointer"
+                            >
+                              {showCurrentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label htmlFor="cred-new" className="block text-xs font-semibold text-slate-700 mb-1">
+                            New Password (Optional)
+                          </label>
+                          <div className="relative">
+                            <input
+                              id="cred-new"
+                              type={showNewPw ? 'text' : 'password'}
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                              placeholder="Min 8 chars (upper, lower, number)"
+                              className="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowNewPw((p) => !p)}
+                              aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 cursor-pointer"
+                            >
+                              {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <CityButton type="submit" variant="navy" className="w-full">
+                          {savingCreds ? 'Updating Account...' : 'Update Email / Password'}
+                        </CityButton>
+                      </>
+                    )}
+                  </form>
+                </div>
+
+                {/* WordPress & Elementor Conversion Export Card */}
+                <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                  <div className="space-y-2 max-w-3xl">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F7828] uppercase tracking-wider">
+                      WordPress + Elementor Conversion Package
+                    </span>
+                    <h2 className="font-display text-xl font-semibold text-[#071B3A]">
+                      Export Modular Prince Royal WordPress Theme (.ZIP)
+                    </h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Download the complete custom WordPress &amp; Elementor theme featuring Royal Navy Blue (<span className="font-mono-num">#071B3A</span>) and Luxury Gold (<span className="font-mono-num">#C9A24A</span>) global styling, WordPress Customizer controls, 8 modular PHP Elementor widgets (Hero, Fleet, Destinations, Packages, Halal &amp; Business, Booking + USD/AMD/EUR/GBP Currency Switcher, Yerevan Map), and 5 importable JSON templates matching the 5 main website pages.
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <CityButton variant="navy" onClick={handleDownloadWpTheme} disabled={downloadingWpTheme}>
+                      <Download className="w-4 h-4" aria-hidden="true" />
+                      <span>{downloadingWpTheme ? 'Packaging ZIP...' : 'Download WordPress Theme (.ZIP)'}</span>
+                    </CityButton>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1341,9 +2208,10 @@ export function AdminDashboardPage() {
                   {selectedBooking.destination}
                 </p>
                 <p>
-                  <span className="font-semibold">Dates:</span>{' '}
+                  <span className="font-semibold">Dates &amp; Time:</span>{' '}
                   <span className="font-mono-num">
-                    {selectedBooking.pickup_date} to {selectedBooking.return_date}
+                    {selectedBooking.pickup_date} ({selectedBooking.pickup_time || '10:00'}) to{' '}
+                    {selectedBooking.return_date}
                   </span>
                 </p>
                 {selectedBooking.notes && (
@@ -1353,21 +2221,93 @@ export function AdminDashboardPage() {
                 )}
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="eb-status" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Booking Status
+                  </label>
+                  <select
+                    id="eb-status"
+                    value={editBookingStatus}
+                    onChange={(e) =>
+                      setEditBookingStatus(e.target.value as 'Pending' | 'Confirmed' | 'Cancelled')
+                    }
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="eb-paystatus" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Payment &amp; Quote Status
+                  </label>
+                  <select
+                    id="eb-paystatus"
+                    value={editBookingPayStatus}
+                    onChange={(e) => setEditBookingPayStatus(e.target.value)}
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  >
+                    <option value="Quote Pending">Quote Pending</option>
+                    <option value="Quote Sent">Quote Sent</option>
+                    <option value="Payment Link Sent">Payment Link Sent</option>
+                    <option value="Deposit Received">Deposit Received</option>
+                    <option value="Paid in Full">Paid in Full</option>
+                    <option value="Pay on Arrival Confirmed">Pay on Arrival Confirmed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="eb-currency" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Preferred Currency
+                  </label>
+                  <select
+                    id="eb-currency"
+                    value={editBookingCurrency}
+                    onChange={(e) => setEditBookingCurrency(e.target.value)}
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  >
+                    {SUPPORTED_CURRENCIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} ({c.label})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="eb-quote" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Quoted Amount (Optional)
+                  </label>
+                  <input
+                    id="eb-quote"
+                    type="text"
+                    maxLength={40}
+                    value={editBookingQuotedAmount}
+                    onChange={(e) => setEditBookingQuotedAmount(e.target.value)}
+                    placeholder="e.g. $240 USD or 95,000 AMD"
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label htmlFor="eb-status" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Booking Status
+                <label htmlFor="eb-paymethod" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Settlement / Payment Preference
                 </label>
                 <select
-                  id="eb-status"
-                  value={editBookingStatus}
-                  onChange={(e) =>
-                    setEditBookingStatus(e.target.value as 'Pending' | 'Confirmed' | 'Cancelled')
-                  }
+                  id="eb-paymethod"
+                  value={editBookingPayMethod}
+                  onChange={(e) => setEditBookingPayMethod(e.target.value)}
                   className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
                 >
-                  <option value="Pending">Pending</option>
-                  <option value="Confirmed">Confirmed</option>
-                  <option value="Cancelled">Cancelled</option>
+                  {PAYMENT_METHODS.map((pm) => (
+                    <option key={pm.id} value={pm.id}>
+                      {pm.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -1623,6 +2563,324 @@ export function AdminDashboardPage() {
                 </CityButton>
                 <CityButton type="submit" variant="gold">
                   {savingFleet ? 'Saving...' : 'Save Listing'}
+                </CityButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* PAGE CONTENT & SEO MODAL */}
+      {editingPage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-[#0A0D12]/75 flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-8">
+            <div className="px-6 py-4 bg-[#0B172A] text-white flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-xl font-semibold">
+                  Edit Page: {editingPage.name}
+                </h2>
+                <p className="text-xs text-[#DFBA69] font-mono-num">{editingPage.slug}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPage(null)}
+                aria-label="Close page editor"
+                className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePage} className="p-6 space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-28 h-20 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                  <ResilientImage
+                    src={editingPage.hero_image}
+                    alt={editingPage.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="page-image-upload"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0B172A] text-white text-xs font-semibold hover:bg-[#132544] cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Update Page Photo'}</span>
+                  </label>
+                  <input
+                    id="page-image-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handlePageImageUpload}
+                    className="hidden"
+                  />
+                  <p className="text-[11px] text-slate-500">JPEG, PNG, or WebP up to 2 MB</p>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="pg-htitle" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Page Hero Title
+                </label>
+                <input
+                  id="pg-htitle"
+                  type="text"
+                  required
+                  value={editingPage.hero_title}
+                  onChange={(e) => setEditingPage({ ...editingPage, hero_title: e.target.value })}
+                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="pg-hsub" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Page Subtitle / Intro Text
+                </label>
+                <textarea
+                  id="pg-hsub"
+                  rows={3}
+                  required
+                  value={editingPage.hero_subtitle}
+                  onChange={(e) =>
+                    setEditingPage({ ...editingPage, hero_subtitle: e.target.value })
+                  }
+                  className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="pg-seo-t" className="block text-xs font-semibold text-slate-700 mb-1">
+                  SEO Title (&lt;title&gt;)
+                </label>
+                <input
+                  id="pg-seo-t"
+                  type="text"
+                  required
+                  value={editingPage.seo_title}
+                  onChange={(e) => setEditingPage({ ...editingPage, seo_title: e.target.value })}
+                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="pg-seo-d" className="block text-xs font-semibold text-slate-700 mb-1">
+                  SEO Meta Description
+                </label>
+                <textarea
+                  id="pg-seo-d"
+                  rows={3}
+                  required
+                  value={editingPage.meta_description}
+                  onChange={(e) =>
+                    setEditingPage({ ...editingPage, meta_description: e.target.value })
+                  }
+                  className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <CityButton variant="animated" onClick={() => setEditingPage(null)}>
+                  Cancel
+                </CityButton>
+                <CityButton type="submit" variant="gold">
+                  {savingPage ? 'Saving...' : 'Save Page Changes'}
+                </CityButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* SERVICE EDIT MODAL */}
+      {editingService && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-[#0A0D12]/75 flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div className="w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-8">
+            <div className="px-6 py-4 bg-[#0B172A] text-white flex items-center justify-between">
+              <h2 className="font-display text-xl font-semibold">
+                Edit Service: {editingService.short_name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingService(null)}
+                aria-label="Close service editor"
+                className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveService} className="p-6 space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-28 h-20 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                  <ResilientImage
+                    src={editingService.image_url}
+                    alt={editingService.image_alt}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="service-image-upload"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0B172A] text-white text-xs font-semibold hover:bg-[#132544] cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Update Service Photo'}</span>
+                  </label>
+                  <input
+                    id="service-image-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleServiceImageUpload}
+                    className="hidden"
+                  />
+                  <p className="text-[11px] text-slate-500">JPEG, PNG, or WebP up to 2 MB</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="sv-name" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Short Name
+                  </label>
+                  <input
+                    id="sv-name"
+                    type="text"
+                    required
+                    value={editingService.short_name}
+                    onChange={(e) =>
+                      setEditingService({ ...editingService, short_name: e.target.value })
+                    }
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sv-cat" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Category
+                  </label>
+                  <select
+                    id="sv-cat"
+                    value={editingService.category}
+                    onChange={(e) =>
+                      setEditingService({
+                        ...editingService,
+                        category: e.target.value as CmsServiceRecord['category'],
+                      })
+                    }
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  >
+                    <option value="Car & Mobility">Car &amp; Mobility</option>
+                    <option value="Tours & Transfers">Tours &amp; Transfers</option>
+                    <option value="Travel Concierge">Travel Concierge</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="sv-h1" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Page Headline (H1)
+                  </label>
+                  <input
+                    id="sv-h1"
+                    type="text"
+                    required
+                    value={editingService.h1}
+                    onChange={(e) => setEditingService({ ...editingService, h1: e.target.value })}
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="sv-cta" className="block text-xs font-semibold text-slate-700 mb-1">
+                    CTA Button Label
+                  </label>
+                  <input
+                    id="sv-cta"
+                    type="text"
+                    required
+                    value={editingService.cta_label}
+                    onChange={(e) =>
+                      setEditingService({ ...editingService, cta_label: e.target.value })
+                    }
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="sv-lead" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Service Description
+                </label>
+                <textarea
+                  id="sv-lead"
+                  rows={2}
+                  required
+                  value={editingService.seo_lead}
+                  onChange={(e) =>
+                    setEditingService({ ...editingService, seo_lead: e.target.value })
+                  }
+                  className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="sv-seo-t" className="block text-xs font-semibold text-slate-700 mb-1">
+                  SEO Title
+                </label>
+                <input
+                  id="sv-seo-t"
+                  type="text"
+                  required
+                  value={editingService.seo_title}
+                  onChange={(e) =>
+                    setEditingService({ ...editingService, seo_title: e.target.value })
+                  }
+                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="sv-seo-d" className="block text-xs font-semibold text-slate-700 mb-1">
+                  SEO Meta Description
+                </label>
+                <textarea
+                  id="sv-seo-d"
+                  rows={2}
+                  required
+                  value={editingService.meta_description}
+                  onChange={(e) =>
+                    setEditingService({ ...editingService, meta_description: e.target.value })
+                  }
+                  className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                />
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(editingService.is_active)}
+                  onChange={(e) =>
+                    setEditingService({ ...editingService, is_active: e.target.checked ? 1 : 0 })
+                  }
+                  className="w-4 h-4 accent-[#0B172A]"
+                />
+                <span>Display this service on the public website</span>
+              </label>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <CityButton variant="animated" onClick={() => setEditingService(null)}>
+                  Cancel
+                </CityButton>
+                <CityButton type="submit" variant="gold">
+                  {savingService ? 'Saving...' : 'Save Service'}
                 </CityButton>
               </div>
             </form>

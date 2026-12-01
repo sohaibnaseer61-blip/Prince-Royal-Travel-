@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "1240px",
+      "wideSize": "1380px"
+    },
+    "color": {
+      "custom": true,
+      "palette": [
+        { "slug": "royal-navy", "color": "#071B3A", "name": "Royal Navy Blue" },
+        { "slug": "luxury-gold", "color": "#C9A24A", "name": "Luxury Gold" },
+        { "slug": "pure-white", "color": "#FFFFFF", "name": "White" },
+        { "slug": "dark-charcoal", "color": "#151515", "name": "Dark Charcoal" },
+        { "slug": "soft-grey", "color": "#F5F6F8", "name": "Soft Light Grey" }
+      ]
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "fontFamily": "\"Playfair Display\", Georgia, serif",
+          "slug": "display",
+          "name": "Playfair Display"
+        },
+        {
+          "fontFamily": "\"Plus Jakarta Sans\", system-ui, -apple-system, sans-serif",
+          "slug": "body",
+          "name": "Plus Jakarta Sans"
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#FFFFFF",
+      "text": "#151515"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--body)"
+    }
+  }
+}

@@ -1,264 +1,352 @@
+import React, { useEffect, useState } from 'react';
 import {
-  Bike,
+  ArrowRight,
   Briefcase,
-  Building2,
-  CalendarCheck,
   Car,
+  CheckCircle2,
+  Coins,
   Compass,
-  FileCheck2,
-  Map,
+  CreditCard,
+  Luggage,
+  Mail,
+  MapPin,
+  PhoneCall,
   Plane,
-  PlaneLanding,
   ShieldCheck,
-  Sparkles,
-  UserCheck,
   Users,
-  Clock,
-  HeartHandshake,
+  Utensils,
 } from 'lucide-react';
-import { useRouter } from '../context/RouterContext';
-import { ARMENIA_DESTINATIONS } from '../data/destinations';
-import { SERVICES } from '../data/services';
-import { IMAGES, SITE_CONFIG } from '../data/siteConfig';
-import { useFleet } from '../hooks/useFleet';
-import {
-  CallNowButton,
-  CityButton,
-  WhatsAppButton,
-} from '../components/ActionButtons';
-import { FinalCtaSection } from '../components/FinalCtaSection';
+import { CallNowButton, CityButton, WhatsAppButton } from '../components/ActionButtons';
+import { BrandLogo } from '../components/BrandLogo';
 import { QuickBookingForm } from '../components/QuickBookingForm';
 import { ResilientImage } from '../components/ResilientImage';
 import { SeoHead } from '../components/SeoHead';
-
-const SERVICE_ICONS: Record<string, typeof Car> = {
-  'car-rental': Car,
-  'sports-bike-rental': Bike,
-  'airport-pickup-drop': PlaneLanding,
-  'luxury-car-rental': Sparkles,
-  'private-driver-service': UserCheck,
-  'armenia-tour-packages': Map,
-  'sightseeing-tours': Compass,
-  'hotel-booking': Building2,
-  'flight-ticket-booking': Plane,
-  'visa-assistance': FileCheck2,
-  'long-term-car-rental': CalendarCheck,
-  'self-drive-car-rental': Car,
-};
-
-const WHY_CHOOSE_PILLARS = [
-  {
-    title: 'Premium Travel Experience',
-    desc: 'Thoughtfully coordinated routes, curated stays, and refined transport across Armenia.',
-    icon: Sparkles,
-  },
-  {
-    title: 'Reliable Transportation',
-    desc: 'Punctual airport pickups, regional transfers, and road-ready vehicles inspected before every trip.',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Comfortable & Modern Vehicles',
-    desc: 'Climate-controlled sedans, 4x4 SUVs, and executive vans tailored to city and alpine roads.',
-    icon: Car,
-  },
-  {
-    title: 'Professional Travel Assistance',
-    desc: 'Direct coordination for flights, hotels, documentation guidance, and daily itinerary planning.',
-    icon: Briefcase,
-  },
-  {
-    title: 'Flexible Booking Options',
-    desc: 'Short daily hires, extended monthly rentals, self-drive freedom, or private chauffeur service.',
-    icon: Clock,
-  },
-  {
-    title: 'Personalized Armenia Tours',
-    desc: 'Private sightseeing schedules built around your interests, pace, and departure preferences.',
-    icon: Map,
-  },
-  {
-    title: 'Customer-Focused Service',
-    desc: 'Responsive human support by phone or WhatsApp on +44 7300 092708 from arrival to departure.',
-    icon: HeartHandshake,
-  },
-  {
-    title: 'Convenient Airport Transfers',
-    desc: 'Seamless pickups and drop-offs connecting Zvartnots Airport (EVN) with Yerevan and resorts.',
-    icon: PlaneLanding,
-  },
-];
-
-const TESTIMONIAL_PLACEHOLDERS = [
-  {
-    id: 't1',
-    guestPlaceholder: '[Client Name Placeholder 1]',
-    originPlaceholder: '[London, United Kingdom — Sample Placeholder]',
-    servicePlaceholder: '[Luxury SUV & Private Driver Tour]',
-    quotePlaceholder:
-      '[Editable Sample Placeholder: Insert verified client feedback here describing their Armenia airport pickup, vehicle condition, and chauffeur experience.]',
-  },
-  {
-    id: 't2',
-    guestPlaceholder: '[Client Name Placeholder 2]',
-    originPlaceholder: '[European Union / Middle East — Sample Placeholder]',
-    servicePlaceholder: '[Multi-Day Armenia Tour Package]',
-    quotePlaceholder:
-      '[Editable Sample Placeholder: Replace with genuine guest comments covering Yerevan, Lake Sevan, Garni Temple, and hotel coordination.]',
-  },
-  {
-    id: 't3',
-    guestPlaceholder: '[Client Name Placeholder 3]',
-    originPlaceholder: '[Corporate / Family Guest — Sample Placeholder]',
-    servicePlaceholder: '[Self-Drive Car Rental in Armenia]',
-    quotePlaceholder:
-      '[Editable Sample Placeholder: Add verified customer testimonial regarding vehicle handover speed, comfort, and regional travel support.]',
-  },
-];
+import { YerevanLocationMap } from '../components/YerevanLocationMap';
+import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
+import { useRouter } from '../context/RouterContext';
+import { useSiteContent } from '../context/SiteContentContext';
+import { ARMENIA_DESTINATIONS } from '../data/destinations';
+import { FLEET_CATEGORIES, FleetCategory } from '../data/fleet';
+import { TOUR_PACKAGES } from '../data/packages';
+import { IMAGES, SITE_CONFIG } from '../data/siteConfig';
+import { apiRequest } from '../lib/apiClient';
 
 export function HomePage() {
   const { navigate, openBookingModal } = useRouter();
-  const fleetCategories = useFleet();
+  const { settings, phoneHref, emailHref, getPageMeta, getWhatsAppHref } = useSiteContent();
+  const { currency, setCurrency, formatRateDisplay } = useCurrency();
+  const [fleet, setFleet] = useState<FleetCategory[]>(FLEET_CATEGORIES);
+
+  // Direct Inquiry form state
+  const [inqName, setInqName] = useState('');
+  const [inqEmail, setInqEmail] = useState('');
+  const [inqPhone, setInqPhone] = useState('');
+  const [inqSubject, setInqSubject] = useState('Armenia Travel & Car Rental Inquiry');
+  const [inqMessage, setInqMessage] = useState('');
+  const [inqWebsiteUrl, setInqWebsiteUrl] = useState('');
+  const [inqRenderedAt, setInqRenderedAt] = useState(() => Date.now());
+  const [inqSending, setInqSending] = useState(false);
+  const [inqError, setInqError] = useState('');
+  const [inqSuccessRef, setInqSuccessRef] = useState('');
+  const [inqNotifUrl, setInqNotifUrl] = useState('');
+
+  useEffect(() => {
+    fetch('/api/fleet')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { fleet?: FleetCategory[] } | null) => {
+        if (data?.fleet && data.fleet.length > 0) {
+          setFleet(data.fleet);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const homeMeta = getPageMeta('/', {
+    name: 'Home',
+    hero_title: SITE_CONFIG.tagline,
+    hero_subtitle: settings.hero_description,
+    hero_image: settings.hero_image || IMAGES.heroYerevanTwilight,
+    seo_title: `${settings.company_name} | ${SITE_CONFIG.tagline} — Yerevan, Armenia`,
+    meta_description:
+      'Prince Royal Travel Rental LLC in Yerevan, Armenia. Luxury & economy car rentals, 24/7 Zvartnots Airport (EVN) transfers, Armenia tours, worldwide packages, Halal dining coordination, and business setup.',
+  });
+
+  const handleInquirySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInqError('');
+    setInqSuccessRef('');
+    setInqSending(true);
+    try {
+      const resp = await apiRequest<{
+        success: boolean;
+        referenceCode: string;
+        notification?: { whatsappUrl?: string };
+      }>('/api/inquiries', {
+        method: 'POST',
+        body: {
+          name: inqName.trim(),
+          email: inqEmail.trim(),
+          phone: inqPhone.trim(),
+          subject: inqSubject.trim(),
+          message: inqMessage.trim(),
+          websiteUrl: inqWebsiteUrl,
+          formRenderedAt: inqRenderedAt,
+        },
+      });
+      setInqSuccessRef(resp.referenceCode || 'INQ-LOGGED');
+      setInqNotifUrl(resp.notification?.whatsappUrl || '');
+      setInqName('');
+      setInqEmail('');
+      setInqPhone('');
+      setInqMessage('');
+      setInqRenderedAt(Date.now());
+    } catch (err) {
+      setInqError(err instanceof Error ? err.message : 'Unable to send inquiry right now.');
+    } finally {
+      setInqSending(false);
+    }
+  };
 
   return (
     <>
       <SeoHead
-        title="Prince Royal Travel | Luxury Fleet & Private Transfers in Armenia"
-        description="Prince Royal Travel — Luxury fleet, private transfers, car rentals, sightseeing tours, hotels, and custom Armenia holiday packages."
+        title={homeMeta.seo_title}
+        description={homeMeta.meta_description}
         canonicalPath="/"
+        breadcrumbs={[{ name: 'Home', path: '/' }]}
       />
 
-      {/* 1. Hero Section */}
-      <section className="relative bg-[#0A0D12] text-white overflow-hidden">
-        <div className="absolute inset-0">
+      {/* 1. CLEAN UNOBSTRUCTED HERO VISUAL SHOWCASE */}
+      <section className="relative bg-[#071B3A] overflow-hidden">
+        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[660px] bg-[#071B3A]">
           <ResilientImage
-            src={IMAGES.heroArarat}
-            alt="Luxury SUV overlooking snow-capped Mount Ararat at golden hour in Armenia"
+            src={settings.hero_image || IMAGES.heroYerevanTwilight}
+            alt="Luxury dark navy SUV driving through golden-hour Yerevan with Mount Ararat, Armenian cathedral, and aircraft overhead"
             loading="eager"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D12] via-[#0A0D12]/65 to-[#0B172A]/60" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-[#071B3A] via-[#071B3A]/40 to-transparent" />
         </div>
+      </section>
 
-        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 sm:pt-24 sm:pb-20">
-          <div className="max-w-3xl">
-            <p className="text-xs sm:text-sm font-medium tracking-wider uppercase text-[#DFBA69] mb-4">
-              Yerevan · Caucasus · International Travel Desk
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight text-white leading-[1.1]">
-              Prince Royal Travel · Luxury Fleet · Private Transfers
-            </h1>
-            <p className="mt-5 text-base sm:text-lg text-white/85 max-w-2xl leading-relaxed">
-              Explore Armenia with premium car rentals, unforgettable sightseeing
-              tours, airport transfers, luxury travel experiences, and
-              personalized holiday packages.
-            </p>
+      {/* 1B. HERO BRAND DECK & QUICK BOOKING BAR (BELOW IMAGE SO PHOTO REMAINS 100% CLEAR) */}
+      <section className="bg-[#071B3A] text-white border-t border-[#C9A24A]/35">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pt-10 sm:pb-16 space-y-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-4">
+              <div className="flex items-center gap-4">
+                <BrandLogo variant="compact" />
+                <div className="border-l border-[#C9A24A]/50 pl-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24A]">
+                    {settings.location}
+                  </p>
+                  <p className="font-display text-lg sm:text-xl font-semibold text-white">
+                    {settings.company_name}
+                  </p>
+                </div>
+              </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08]">
+                {settings.hero_title || SITE_CONFIG.tagline}
+              </h1>
+
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                {settings.hero_description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/75">
+                <span>Self-Drive &amp; Chauffeur Fleet</span>
+                <span className="text-[#C9A24A]" aria-hidden="true">
+                  ·
+                </span>
+                <span>24/7 Airport Pickup (EVN)</span>
+                <span className="text-[#C9A24A]" aria-hidden="true">
+                  ·
+                </span>
+                <span>Armenia Tours &amp; Worldwide Packages</span>
+                <span className="text-[#C9A24A]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-mono-num text-[#DFBA69]">USD · AMD · EUR · GBP</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <CityButton
                 variant="gold"
-                onClick={() => navigate('/our-services')}
+                onClick={() => openBookingModal({ preferredCurrency: currency })}
               >
-                Explore Our Services
+                Book Your Trip
               </CityButton>
-              <CityButton
-                variant="glass"
-                onClick={() => openBookingModal({ serviceType: 'Armenia Journey' })}
-              >
-                Book Your Journey
-              </CityButton>
-              <WhatsAppButton
-                variant="navy"
-                label="WhatsApp for Booking"
-                message="Hello, I would like to book travel or car rental services in Armenia."
-              />
-              <CallNowButton variant="blackWhite" label="Call Now" />
+              <WhatsAppButton variant="glass" label={`WhatsApp ${settings.phone_display}`} />
+              <CallNowButton variant="navy" label="Call Yerevan Desk" />
             </div>
           </div>
 
-          {/* Integrated Hero Booking Bar */}
-          <div className="mt-12 sm:mt-16">
-            <QuickBookingForm />
+          <QuickBookingForm compact />
+        </div>
+      </section>
+
+      {/* 2. COMPANY INTRODUCTION & OFFICIAL BRAND BANNER */}
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
+              Official Agency Profile · Yerevan, Armenia
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#071B3A] leading-tight">
+              International Hospitality, Ground Mobility &amp; Armenia Concierge
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Headquartered in Yerevan, {settings.company_name} delivers end-to-end travel logistics
+              for holidaymakers, corporate delegations, families, and founders visiting Armenia or
+              traveling abroad. Every inquiry goes directly to our reservations desk—no middlemen,
+              clear pricing in four currencies, and attentive 24/7 airport coordination.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              {[
+                '24/7 Zvartnots Airport (EVN) Meet & Greet',
+                'Self-Drive, Chauffeur & Monthly Fleet Plans',
+                'Verified Halal Dining & Family Tour Support',
+                'Armenia Company Formation & Local Guidance',
+              ].map((item) => (
+                <div key={item} className="flex items-start gap-2.5 text-sm text-[#151515]">
+                  <CheckCircle2 className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <CityButton variant="navy" onClick={() => navigate('/car-rental')} icon="arrow">
+                Explore Rental Fleet
+              </CityButton>
+              <CityButton
+                variant="animated"
+                onClick={() => navigate('/armenia-tours')}
+                icon="arrow"
+              >
+                Armenia Travel &amp; Tours
+              </CityButton>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="rounded-2xl overflow-hidden border border-[#C9A24A]/40 shadow-2xl bg-[#071B3A]">
+              <img
+                src={SITE_CONFIG.bannerUrl}
+                alt="Prince Royal Travel Rental LLC official horizontal branding banner"
+                className="w-full h-auto object-cover"
+              />
+              <div className="px-6 py-4 bg-[#071B3A] text-white flex flex-wrap items-center justify-between gap-3 border-t border-[#C9A24A]/30">
+                <div>
+                  <p className="text-xs font-semibold text-[#C9A24A]">{SITE_CONFIG.tagline}</p>
+                  <p className="text-xs text-white/75">{settings.location}</p>
+                </div>
+                <div className="font-mono-num text-xs text-white">
+                  {settings.phone_display} · {settings.email}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Premium Services Section (All 12 Services) */}
-      <section className="py-20 sm:py-24 bg-[#F8F9FA] text-[#0A0D12]">
+      {/* 3. CORE TRAVEL, AIRPORT & MOBILITY SERVICES */}
+      <section className="py-16 sm:py-20 bg-[#F5F6F8]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-slate-200">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9F7828] mb-2">
-                Complete Mobility &amp; Travel Concierge
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0A0D12]">
-                Twelve Specialized Services Across Armenia
-              </h2>
-            </div>
-            <CityButton
-              variant="animated"
-              icon="arrow"
-              onClick={() => navigate('/our-services')}
-            >
-              View All Services
-            </CityButton>
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
+              Integrated Services
+            </p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#071B3A]">
+              Everything Needed for Your Stay in Armenia
+            </h2>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES.map((svc) => {
-              const Icon = SERVICE_ICONS[svc.slug] || Car;
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              {
+                icon: Car,
+                title: 'Car Rental & Chauffeur Fleet',
+                desc: 'Economy hatchbacks, comfort sedans, 4x4 SUVs, flagship luxury cars, sports bikes, and 7–18 passenger VIP vans.',
+                path: '/car-rental',
+                cta: 'View Rental Fleet',
+                image: IMAGES.luxurySedan,
+              },
+              {
+                icon: Plane,
+                title: '24/7 Airport Pickup & Drop (EVN)',
+                desc: 'Punctual private transfers from Zvartnots International Airport and Shirak Airport with live arrival flight monitoring.',
+                path: '/armenia-tours',
+                cta: 'Explore Transfers',
+                image: IMAGES.vipTransfer,
+              },
+              {
+                icon: Compass,
+                title: 'Armenia Sightseeing & Tours',
+                desc: 'Private guided routes across Yerevan, Lake Sevan, Garni Temple, Geghard Monastery, Dilijan, Tsaghkadzor, and Tatev.',
+                path: '/armenia-tours',
+                cta: 'Browse Destinations',
+                image: IMAGES.geghardMonastery,
+              },
+              {
+                icon: Users,
+                title: 'Armenia & Worldwide Packages',
+                desc: 'Family holidays, couple & honeymoon retreats, weekend escapes, and international flight + hotel coordination.',
+                path: '/armenia-tour-packages',
+                cta: 'View Packages',
+                image: IMAGES.tsaghkadzorAlpine,
+              },
+              {
+                icon: Utensils,
+                title: 'Halal Food & Dining Concierge',
+                desc: 'Reliable Halal restaurant planning in Yerevan and along multi-province sightseeing routes for families & groups.',
+                path: '/halal-food-business',
+                cta: 'Halal Food Info',
+                image: IMAGES.halalFood,
+              },
+              {
+                icon: Briefcase,
+                title: 'Business Setup in Armenia',
+                desc: 'Structured company formation coordination, local business orientation, executive mobility, and consultancy.',
+                path: '/halal-food-business#business-setup',
+                cta: 'Business Support',
+                image: IMAGES.businessSetup,
+              },
+            ].map((card) => {
+              const IconComp = card.icon;
               return (
                 <article
-                  key={svc.id}
-                  className="group bg-white rounded-xl border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-200 hover:border-[#C59B43]/70 hover:shadow-lg"
+                  key={card.title}
+                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#C9A24A]/60 transition-all flex flex-col"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#0B172A]">
+                  <div className="aspect-[16/10] bg-[#071B3A] overflow-hidden relative">
                     <ResilientImage
-                      src={svc.image}
-                      alt={svc.imageAlt}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D12]/65 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
-                      <span className="font-mono-num text-xs font-medium tracking-wide text-[#DFBA69]">
-                        {svc.number} · {svc.category}
-                      </span>
-                      <Icon className="w-4 h-4 text-white/90" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-xl bg-[#071B3A]/90 border border-[#C9A24A]/50 text-[#C9A24A] flex items-center justify-center absolute bottom-3 left-4">
+                      <IconComp className="w-5 h-5" aria-hidden="true" />
                     </div>
                   </div>
-
-                  <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div className="p-6 flex-1 flex flex-col justify-between gap-4">
                     <div>
-                      <h3 className="font-display text-xl font-semibold text-[#0A0D12]">
-                        {svc.shortName}
+                      <h3 className="font-display text-xl font-semibold text-[#071B3A]">
+                        {card.title}
                       </h3>
-                      <p className="mt-2.5 text-sm text-slate-600 leading-relaxed line-clamp-3">
-                        {svc.seoLead}
-                      </p>
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{card.desc}</p>
                     </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                      <a
-                        href={`/services/${svc.slug}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigate(`/services/${svc.slug}`);
-                        }}
-                        className="text-sm font-semibold text-[#0B172A] hover:text-[#9F7828] transition-colors inline-flex items-center gap-1"
-                      >
-                        <span>Explore Details</span>
-                        <span aria-hidden="true">→</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openBookingModal({ serviceType: svc.shortName })
-                        }
-                        className="text-xs font-semibold text-[#0A0D12] bg-slate-100 hover:bg-[#C59B43] px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        Book Now
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate(card.path)}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#071B3A] hover:text-[#9E7823] transition-colors cursor-pointer self-start"
+                    >
+                      <span>{card.cta}</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
                   </div>
                 </article>
               );
@@ -267,218 +355,100 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. Why Choose Us Section */}
-      <section className="py-20 sm:py-24 bg-[#0B172A] text-white">
+      {/* 4. FEATURED RENTAL FLEET PREVIEW */}
+      <section className="py-16 sm:py-20 bg-white border-t border-slate-200">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-4 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#DFBA69]">
-                Why Travel With Us
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
+                Modern Inspected Fleet
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
-                Composed Service for Every Kilometer in Armenia
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#071B3A]">
+                Featured Rental Vehicles
               </h2>
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed">
-                From international arrivals at Zvartnots Airport to mountain
-                monasteries and executive schedules in Yerevan, every booking is
-                supported directly by our dedicated travel desk.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-3">
-                <CityButton
-                  variant="gold"
-                  onClick={() => openBookingModal({ serviceType: 'Travel Consultation' })}
-                >
-                  Get a Free Quote
-                </CityButton>
-                <CityButton
-                  variant="glass"
-                  onClick={() => navigate('/about-us')}
-                >
-                  About Us
-                </CityButton>
-              </div>
             </div>
 
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {WHY_CHOOSE_PILLARS.map((pillar, index) => {
-                const Icon = pillar.icon;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="p-6 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col gap-3"
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F5F6F8] border border-slate-200">
+                <Coins className="w-3.5 h-3.5 text-[#9E7823] ml-2" aria-hidden="true" />
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    onClick={() => setCurrency(c.code as SupportedCurrency)}
+                    className={`px-2.5 py-1 rounded-md font-mono-num text-xs font-semibold cursor-pointer ${
+                      currency === c.code
+                        ? 'bg-[#071B3A] text-[#C9A24A]'
+                        : 'text-slate-600 hover:text-[#071B3A]'
+                    }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono-num text-xs text-[#DFBA69]">
-                        0{index + 1}.
-                      </span>
-                      <Icon className="w-5 h-5 text-[#C59B43]" aria-hidden="true" />
-                    </div>
-                    <h3 className="font-display text-lg font-semibold text-white">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-sm text-white/75 leading-relaxed">
-                      {pillar.desc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Armenia Destinations Section (All 8 Landmarks) */}
-      <section className="py-20 sm:py-24 bg-white text-[#0A0D12]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-slate-200">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9F7828] mb-2">
-                Iconic Caucasus Landmarks
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0A0D12]">
-                Explore Armenia’s Signature Destinations
-              </h2>
-            </div>
-            <CityButton
-              variant="blackWhite"
-              onClick={() => navigate('/armenia-tour-packages')}
-            >
-              Explore Armenia
-            </CityButton>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {ARMENIA_DESTINATIONS.map((dest) => (
-              <article
-                key={dest.id}
-                className="group relative rounded-xl overflow-hidden bg-[#0A0D12] text-white aspect-[4/5] flex flex-col justify-end border border-slate-200"
-              >
-                <ResilientImage
-                  src={dest.image}
-                  alt={dest.imageAlt}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D12] via-[#0A0D12]/55 to-transparent" />
-
-                <div className="relative p-5 space-y-2">
-                  <p className="text-xs text-[#DFBA69] font-medium">
-                    {dest.region} · {dest.driveTimeFromYerevan}
-                  </p>
-                  <h3 className="font-display text-2xl font-semibold text-white">
-                    {dest.name}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed line-clamp-3">
-                    {dest.description}
-                  </p>
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openBookingModal({
-                          serviceType: `Tour / Transfer to ${dest.name}`,
-                          destination: dest.name,
-                        })
-                      }
-                      className="text-xs font-semibold text-white hover:text-[#DFBA69] inline-flex items-center gap-1 transition-colors cursor-pointer"
-                    >
-                      <span>Plan Visit to {dest.name}</span>
-                      <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Luxury Fleet Section (All 6 Categories) */}
-      <section className="py-20 sm:py-24 bg-[#F8F9FA] text-[#0A0D12] border-t border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-slate-200">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9F7828] mb-2">
-                Self-Drive &amp; Chauffeur Fleet
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0A0D12]">
-                Modern Vehicles for City Streets &amp; Mountain Passes
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <CityButton
-                variant="navy"
-                onClick={() => navigate('/car-rental')}
-              >
-                Standard Car Rental
-              </CityButton>
-              <CityButton
-                variant="gold"
-                onClick={() => navigate('/luxury-car-rental')}
-              >
-                Luxury Car Rental
+                    {c.code}
+                  </button>
+                ))}
+              </div>
+              <CityButton variant="navy" onClick={() => navigate('/car-rental')} icon="arrow">
+                All Vehicles
               </CityButton>
             </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {fleetCategories.map((vehicle) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {fleet.slice(0, 6).map((car) => (
               <article
-                key={vehicle.id}
-                className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-lg"
+                key={car.id}
+                className="rounded-2xl bg-[#F5F6F8] border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#C9A24A] transition-all"
               >
                 <div>
-                  <div className="relative aspect-[16/10] bg-[#0B172A] overflow-hidden">
+                  <div className="aspect-[16/10] bg-[#071B3A] overflow-hidden">
                     <ResilientImage
-                      src={vehicle.image}
-                      alt={vehicle.imageAlt}
+                      src={car.image}
+                      alt={car.imageAlt}
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="p-6 space-y-3">
-                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                      <span>{vehicle.tier}</span>
-                      <span className="font-mono-num font-medium text-[#0B172A]">
-                        {vehicle.ratePlaceholder}
+                  <div className="p-5 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[#9E7823] uppercase tracking-wider">
+                        {car.tier}
+                      </span>
+                      <span className="font-mono-num font-semibold text-[#071B3A]">
+                        {formatRateDisplay(car.ratePlaceholder)}
                       </span>
                     </div>
-                    <h3 className="font-display text-2xl font-semibold text-[#0A0D12]">
-                      {vehicle.name}
+                    <h3 className="font-display text-xl font-semibold text-[#071B3A]">
+                      {car.name}
                     </h3>
-                    <p className="text-xs font-medium text-slate-500">
-                      {vehicle.exampleModelsPlaceholder}
-                    </p>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {vehicle.description}
-                    </p>
-
-                    <div className="pt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-700 font-mono-num">
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-[#C59B43]" aria-hidden="true" />
-                        {vehicle.passengers}
+                    <p className="text-xs text-slate-600 line-clamp-2">{car.description}</p>
+                    <div className="pt-2 border-t border-slate-200/80 grid grid-cols-2 gap-2 text-xs text-slate-700">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[#C9A24A]" />
+                        {car.passengers}
                       </span>
-                      <span>·</span>
-                      <span>{vehicle.luggage}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Luggage className="w-3.5 h-3.5 text-[#C9A24A]" />
+                        {car.luggage}
+                      </span>
                     </div>
                   </div>
                 </div>
-
-                <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center gap-3">
+                <div className="px-5 pb-5 flex items-center gap-2">
                   <CityButton
-                    variant="cta"
+                    variant="gold"
                     className="flex-1"
                     onClick={() =>
                       openBookingModal({
-                        serviceType: `${vehicle.name} Rental`,
-                        vehicleType: vehicle.name,
+                        serviceType: `Car Rental: ${car.name}`,
+                        vehicleType: car.name,
+                        preferredCurrency: currency,
                       })
                     }
                   >
-                    Reserve Your Car
+                    Request Vehicle
                   </CityButton>
                   <WhatsAppButton
-                    variant="animated"
-                    label="Quote"
-                    message={`Hello, I would like availability and rates for ${vehicle.name} in Armenia.`}
+                    variant="navy"
+                    label="WhatsApp"
+                    message={`Hello ${settings.company_name}, I would like to inquire about ${car.name} (${currency}).`}
                   />
                 </div>
               </article>
@@ -487,62 +457,394 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. Testimonials Section (Editable Sample Placeholders) */}
-      <section className="py-20 sm:py-24 bg-white text-[#0A0D12] border-t border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-slate-200">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#9F7828] mb-2">
-              Guest Feedback Layout · Editable Sample Placeholders
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#0A0D12]">
-              Client Stories &amp; Journey Impressions
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Placeholder layout prepared for verified reviews from UK, European,
-              Middle Eastern, and international guests once published.
-            </p>
+      {/* 5. ARMENIA DESTINATIONS & TOUR PACKAGES PREVIEW */}
+      <section className="py-16 sm:py-20 bg-[#071B3A] text-white">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24A]">
+                Curated Sightseeing &amp; Holiday Routes
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-white">
+                Explore Iconic Landmarks Across Armenia
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <CityButton variant="gold" onClick={() => navigate('/armenia-tours')} icon="arrow">
+                All Armenia Destinations
+              </CityButton>
+              <CityButton
+                variant="glass"
+                onClick={() => navigate('/armenia-tour-packages')}
+                icon="arrow"
+              >
+                View Tour Packages
+              </CityButton>
+            </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIAL_PLACEHOLDERS.map((item) => (
-              <figure
-                key={item.id}
-                className="p-6 rounded-xl bg-[#F8F9FA] border border-slate-200 flex flex-col justify-between gap-6"
+          {/* 4-Card Featured Destinations Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {ARMENIA_DESTINATIONS.slice(0, 4).map((dest) => (
+              <article
+                key={dest.id}
+                className="group rounded-2xl overflow-hidden bg-white/[0.06] border border-white/15 hover:border-[#C9A24A]/70 transition-all flex flex-col justify-between"
               >
-                <blockquote className="text-sm text-slate-700 leading-relaxed italic">
-                  “{item.quotePlaceholder}”
-                </blockquote>
-                <figcaption className="pt-4 border-t border-slate-200 space-y-0.5">
-                  <p className="text-sm font-semibold text-[#0A0D12]">
-                    {item.guestPlaceholder}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {item.originPlaceholder} · {item.servicePlaceholder}
-                  </p>
-                </figcaption>
-              </figure>
+                <div>
+                  <div className="aspect-[4/3] overflow-hidden bg-[#041024]">
+                    <ResilientImage
+                      src={dest.image}
+                      alt={dest.imageAlt}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-5">
+                    <p className="text-[11px] font-mono-num text-[#C9A24A]">
+                      {dest.region} · {dest.driveTimeFromYerevan}
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-semibold text-white">
+                      {dest.name}
+                    </h3>
+                    <p className="mt-2 text-xs text-white/75 line-clamp-3 leading-relaxed">
+                      {dest.description}
+                    </p>
+                  </div>
+                </div>
+                <div className="px-5 pb-5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openBookingModal({
+                        serviceType: `Armenia Tour: ${dest.name}`,
+                        destination: dest.name,
+                        preferredCurrency: currency,
+                      })
+                    }
+                    className="text-xs font-semibold text-[#C9A24A] hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Book Private Visit</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
 
-          <div className="mt-10 p-5 rounded-xl bg-[#0B172A] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold">
-                Speak directly with our Armenia booking desk
-              </p>
-              <p className="text-xs text-white/75 mt-0.5">
-                Available for custom tours, airport transfers, and vehicle reservations: {SITE_CONFIG.phoneDisplay}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <CallNowButton variant="gold" label="Call Now" />
-              <WhatsAppButton variant="glass" label="WhatsApp Us" />
-            </div>
+          {/* Tour Package Highlights */}
+          <div className="pt-8 border-t border-white/15 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TOUR_PACKAGES.slice(0, 3).map((pkg) => (
+              <article
+                key={pkg.id}
+                className="p-6 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <p className="text-xs font-mono-num text-[#C9A24A]">
+                    {pkg.category} · {pkg.duration}
+                  </p>
+                  <h3 className="mt-1.5 font-display text-xl font-semibold text-white">
+                    {pkg.title}
+                  </h3>
+                  <p className="mt-2 text-xs text-white/75 leading-relaxed">{pkg.description}</p>
+                </div>
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                  <span className="text-xs font-mono-num text-[#DFBA69]">
+                    {formatRateDisplay(pkg.pricePlaceholder)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/armenia-tour-packages')}
+                    className="text-xs font-semibold text-white underline hover:text-[#C9A24A] cursor-pointer"
+                  >
+                    Details →
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 7. Final CTA Section */}
-      <FinalCtaSection />
+      {/* 6. HALAL FOOD & BUSINESS SETUP INTRODUCTION */}
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <article className="rounded-2xl overflow-hidden border border-slate-200 bg-[#F5F6F8] grid grid-cols-1 sm:grid-cols-5">
+            <div className="sm:col-span-2 bg-[#071B3A] min-h-[220px]">
+              <ResilientImage
+                src={IMAGES.halalFood}
+                alt="Upscale Halal restaurant spread in Yerevan"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="sm:col-span-3 p-6 flex flex-col justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9E7823]">
+                  Muslim-Friendly Armenia Travel
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#071B3A]">
+                  Halal Food &amp; Dining Coordination
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Travel comfortably across Yerevan, Lake Sevan, and Dilijan with vetted Halal
+                  restaurant recommendations and pre-coordinated family or group dining schedules.
+                </p>
+              </div>
+              <CityButton
+                variant="navy"
+                onClick={() => navigate('/halal-food-business')}
+                icon="arrow"
+                className="self-start"
+              >
+                Explore Halal Dining Desk
+              </CityButton>
+            </div>
+          </article>
+
+          <article className="rounded-2xl overflow-hidden border border-slate-200 bg-[#F5F6F8] grid grid-cols-1 sm:grid-cols-5">
+            <div className="sm:col-span-2 bg-[#071B3A] min-h-[220px]">
+              <ResilientImage
+                src={IMAGES.businessSetup}
+                alt="Executive business setup consultancy in Yerevan Armenia"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="sm:col-span-3 p-6 flex flex-col justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9E7823]">
+                  Corporate &amp; Founder Desk
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#071B3A]">
+                  Business Setup in Armenia
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Practical guidance for company formation in Armenia, local Yerevan ground support,
+                  long-term executive vehicle rentals, and arrival coordination.
+                </p>
+              </div>
+              <CityButton
+                variant="navy"
+                onClick={() => navigate('/halal-food-business#business-setup')}
+                icon="arrow"
+                className="self-start"
+              >
+                Business Setup Support
+              </CityButton>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* 7. GOOGLE MAPS YEREVAN LOCATION & DIRECT INQUIRY / CURRENCY OPTIONS */}
+      <section className="py-16 sm:py-20 bg-[#F5F6F8]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <YerevanLocationMap />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left: International Payment & Settlement Guide */}
+            <div className="lg:col-span-5 space-y-6 bg-[#071B3A] text-white rounded-2xl p-6 sm:p-8 shadow-xl">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A24A]">
+                  International Booking &amp; Settlement
+                </p>
+                <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-white">
+                  Flexible Currencies &amp; Direct Dispatch
+                </h2>
+                <p className="mt-2 text-sm text-white/75 leading-relaxed">
+                  Submit your trip or rental request in USD, AMD, EUR, or GBP. Our Yerevan desk
+                  confirms availability first—never automated card charges without written
+                  confirmation.
+                </p>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div className="p-4 rounded-xl bg-white/[0.06] border border-white/10 flex items-start gap-3">
+                  <CreditCard className="w-5 h-5 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-white">
+                      Pay on Arrival · Bank Invoice · Card Link
+                    </p>
+                    <p className="text-xs text-white/70 mt-1">
+                      Settle locally in Yerevan, via international corporate wire invoice, or request
+                      a card payment link upon confirmation.
+                    </p>
+                  </div>
+                </div>
+                <div className="p-4 rounded-xl bg-white/[0.06] border border-white/10 flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-white">Instant Email &amp; WhatsApp Dispatch</p>
+                    <p className="text-xs text-white/70 mt-1">
+                      Every submission alerts {settings.email} and WhatsApp {settings.phone_display}.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 space-y-2 text-sm text-white/85">
+                <a
+                  href={phoneHref}
+                  className="flex items-center gap-2 font-mono-num hover:text-[#C9A24A]"
+                >
+                  <PhoneCall className="w-4 h-4 text-[#C9A24A]" />
+                  <span>{settings.phone_display}</span>
+                </a>
+                <a href={emailHref} className="flex items-center gap-2 hover:text-[#C9A24A]">
+                  <Mail className="w-4 h-4 text-[#C9A24A]" />
+                  <span>{settings.email}</span>
+                </a>
+                <p className="flex items-center gap-2 text-white/70">
+                  <MapPin className="w-4 h-4 text-[#C9A24A]" />
+                  <span>{settings.location}</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Direct Inquiry Form */}
+            <form
+              onSubmit={handleInquirySubmit}
+              className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4"
+            >
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#071B3A]">
+                  Send a Direct Travel, Car Rental or Business Inquiry
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                  Replies directly from our Yerevan concierge to your email or WhatsApp.
+                </p>
+              </div>
+
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="home-inq-hp">Website</label>
+                <input
+                  id="home-inq-hp"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={inqWebsiteUrl}
+                  onChange={(e) => setInqWebsiteUrl(e.target.value)}
+                />
+              </div>
+
+              {inqError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800"
+                >
+                  {inqError}
+                </div>
+              )}
+
+              {inqSuccessRef && (
+                <div
+                  role="status"
+                  className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 space-y-2"
+                >
+                  <p className="font-semibold">
+                    Inquiry Logged · Reference {inqSuccessRef}
+                  </p>
+                  <p className="text-xs">
+                    Sent to {settings.email}. You can also forward your inquiry directly on WhatsApp:
+                  </p>
+                  {inqNotifUrl && (
+                    <a
+                      href={inqNotifUrl || getWhatsAppHref()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[#25D366] text-white text-xs font-semibold"
+                    >
+                      Open in WhatsApp →
+                    </a>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="hi-name" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    id="hi-name"
+                    type="text"
+                    required
+                    value={inqName}
+                    onChange={(e) => setInqName(e.target.value)}
+                    placeholder="Your full name"
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hi-email" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email Address *
+                  </label>
+                  <input
+                    id="hi-email"
+                    type="email"
+                    required
+                    value={inqEmail}
+                    onChange={(e) => setInqEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hi-phone" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Phone / WhatsApp Number
+                  </label>
+                  <input
+                    id="hi-phone"
+                    type="text"
+                    value={inqPhone}
+                    onChange={(e) => setInqPhone(e.target.value)}
+                    placeholder="+374 ... / +971 ... / +44 ..."
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hi-subject" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Inquiry Topic
+                  </label>
+                  <select
+                    id="hi-subject"
+                    value={inqSubject}
+                    onChange={(e) => setInqSubject(e.target.value)}
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                  >
+                    <option>Armenia Travel & Car Rental Inquiry</option>
+                    <option>24/7 Zvartnots Airport Pickup / Drop</option>
+                    <option>Armenia Holiday or Family Package</option>
+                    <option>Halal Food & Restaurant Coordination</option>
+                    <option>Business Setup in Armenia Consultancy</option>
+                    <option>Flights, Hotels or Visa Support</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="hi-msg" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Travel Dates, Group Size &amp; Requirements *
+                </label>
+                <textarea
+                  id="hi-msg"
+                  rows={3}
+                  required
+                  minLength={8}
+                  value={inqMessage}
+                  onChange={(e) => setInqMessage(e.target.value)}
+                  placeholder="Tell us your arrival dates, preferred vehicle or tour destinations, and preferred currency (USD, AMD, EUR, GBP)..."
+                  className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <CityButton type="submit" variant="gold">
+                  {inqSending ? 'Sending...' : 'Send Inquiry'}
+                </CityButton>
+                <WhatsAppButton variant="navy" label="WhatsApp Directly" />
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

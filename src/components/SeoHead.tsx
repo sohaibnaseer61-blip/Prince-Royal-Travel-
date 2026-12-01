@@ -64,19 +64,22 @@ export function SeoHead({
     const schemas: Record<string, unknown>[] = [
       {
         '@context': 'https://schema.org',
-        '@type': 'TravelAgency',
+        '@type': ['TravelAgency', 'LocalBusiness'],
         name: SITE_CONFIG.companyName,
+        slogan: SITE_CONFIG.tagline,
         description:
-          'Prince Royal Travel — car rental, luxury chauffeur, airport transfers, tour packages, hotel, flight, and visa assistance operating in Armenia.',
+          'Prince Royal Travel Rental LLC in Yerevan, Armenia — Luxury & economy car rental, 24/7 EVN airport pickup & drop-off, private tours, holiday packages, Halal dining coordination, and business setup.',
         telephone: SITE_CONFIG.phoneDisplay,
+        email: SITE_CONFIG.emailPlaceholder,
         url: origin,
+        currenciesAccepted: 'USD, AMD, EUR, GBP',
         areaServed: {
           '@type': 'Country',
           name: 'Armenia',
         },
         address: {
           '@type': 'PostalAddress',
-          streetAddress: SITE_CONFIG.addressPlaceholder,
+          addressLocality: 'Yerevan',
           addressCountry: 'AM',
         },
       },

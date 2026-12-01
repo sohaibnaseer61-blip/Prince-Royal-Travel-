@@ -1,12 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, CreditCard, X } from 'lucide-react';
+import {
+  PAYMENT_METHODS,
+  SUPPORTED_CURRENCIES,
+  SupportedCurrency,
+  useCurrency,
+} from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
-import { getWhatsAppUrl, SITE_CONFIG } from '../data/siteConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 import { apiRequest } from '../lib/apiClient';
 import { CallNowButton, CityButton, WhatsAppButton } from './ActionButtons';
 
 export function BookingModal() {
   const { bookingModalOpen, bookingPreset, closeBookingModal } = useRouter();
+  const { settings, emailHref, phoneHref, getWhatsAppHref } = useSiteContent();
+  const { currency: globalCurrency, setCurrency: setGlobalCurrency } = useCurrency();
   const today = new Date().toISOString().split('T')[0];
 
   const [fullName, setFullName] = useState('');
@@ -17,14 +25,23 @@ export function BookingModal() {
   );
   const [destination, setDestination] = useState('Yerevan & Armenia Tours');
   const [pickupDate, setPickupDate] = useState(today);
+  const [pickupTime, setPickupTime] = useState('10:00');
   const [returnDate, setReturnDate] = useState('');
   const [vehicleType, setVehicleType] = useState('Luxury Sedan');
   const [passengers, setPassengers] = useState('2');
+  const [preferredCurrency, setPreferredCurrency] = useState<SupportedCurrency>(globalCurrency);
+  const [paymentMethod, setPaymentMethod] = useState<string>(PAYMENT_METHODS[0].id);
   const [notes, setNotes] = useState('');
-  const [websiteUrl, setWebsiteUrl] = useState(''); // Honeypot spam trap
+  const [websiteUrl, setWebsiteUrl] = useState('');
   const [renderedAt, setRenderedAt] = useState(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [referenceCode, setReferenceCode] = useState('');
+  const [notificationInfo, setNotificationInfo] = useState<{
+    emailRecipient: string;
+    emailSent: boolean;
+    whatsappUrl: string;
+    mailtoUrl: string;
+  } | null>(null);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -33,6 +50,7 @@ export function BookingModal() {
       setSubmitted(false);
       setSubmitting(false);
       setReferenceCode('');
+      setNotificationInfo(null);
       setError('');
       setWebsiteUrl('');
       setRenderedAt(Date.now());
@@ -41,12 +59,19 @@ export function BookingModal() {
         setPickupLocation(bookingPreset.pickupLocation);
       if (bookingPreset.destination) setDestination(bookingPreset.destination);
       if (bookingPreset.pickupDate) setPickupDate(bookingPreset.pickupDate);
+      if (bookingPreset.pickupTime) setPickupTime(bookingPreset.pickupTime);
       if (bookingPreset.returnDate) setReturnDate(bookingPreset.returnDate);
       if (bookingPreset.vehicleType) setVehicleType(bookingPreset.vehicleType);
       if (bookingPreset.passengers) setPassengers(bookingPreset.passengers);
+      if (bookingPreset.preferredCurrency) {
+        setPreferredCurrency(bookingPreset.preferredCurrency);
+      } else {
+        setPreferredCurrency(globalCurrency);
+      }
+      if (bookingPreset.paymentMethod) setPaymentMethod(bookingPreset.paymentMethod);
       if (bookingPreset.notes) setNotes(bookingPreset.notes);
     }
-  }, [bookingModalOpen, bookingPreset]);
+  }, [bookingModalOpen, bookingPreset, globalCurrency]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -60,11 +85,13 @@ export function BookingModal() {
 
   if (!bookingModalOpen) return null;
 
-  const whatsappSummary = `Hello Prince Royal Travel, I would like to request a booking in Armenia:%0A${
-    referenceCode ? `- Reference: ${referenceCode}%0A` : ''
-  }- Service: ${serviceType}%0A- Pickup: ${pickupLocation}%0A- Destination: ${destination}%0A- Dates: ${pickupDate} to ${returnDate || 'Flexible'}%0A- Vehicle: ${vehicleType}%0A- Passengers: ${passengers}${
-    fullName ? `%0A- Name: ${fullName}` : ''
-  }${notes ? `%0A- Notes: ${notes}` : ''}`;
+  const whatsappSummary = `Hello ${settings.company_name}, booking inquiry:\n${
+    referenceCode ? `Ref: ${referenceCode}\n` : ''
+  }Service: ${serviceType}\nPickup: ${pickupLocation}\nDestination: ${destination}\nSchedule: ${pickupDate} (${pickupTime}) to ${
+    returnDate || 'Flexible'
+  }\nVehicle: ${vehicleType}\nPassengers: ${passengers}\nCurrency: ${preferredCurrency}\nPayment Preference: ${paymentMethod}${
+    fullName ? `\nName: ${fullName}` : ''
+  }${notes ? `\nNotes: ${notes}` : ''}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,27 +117,37 @@ export function BookingModal() {
 
     setSubmitting(true);
     try {
-      const resp = await apiRequest<{ success: boolean; referenceCode: string }>(
-        '/api/bookings',
-        {
-          method: 'POST',
-          body: {
-            fullName: fullName.trim(),
-            phoneOrEmail: contactVal,
-            serviceType,
-            vehicleType,
-            pickupLocation,
-            destination,
-            pickupDate,
-            returnDate: returnDate || pickupDate,
-            passengers,
-            notes,
-            websiteUrl,
-            formRenderedAt: renderedAt,
-          },
-        }
-      );
+      const resp = await apiRequest<{
+        success: boolean;
+        referenceCode: string;
+        notification?: {
+          emailRecipient: string;
+          emailSent: boolean;
+          whatsappUrl: string;
+          mailtoUrl: string;
+        };
+      }>('/api/bookings', {
+        method: 'POST',
+        body: {
+          fullName: fullName.trim(),
+          phoneOrEmail: contactVal,
+          serviceType,
+          vehicleType,
+          pickupLocation,
+          destination,
+          pickupDate,
+          pickupTime,
+          returnDate: returnDate || pickupDate,
+          passengers,
+          preferredCurrency,
+          paymentMethod,
+          notes,
+          websiteUrl,
+          formRenderedAt: renderedAt,
+        },
+      });
       setReferenceCode(resp.referenceCode || '');
+      setNotificationInfo(resp.notification || null);
       setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit booking right now.');
@@ -124,20 +161,19 @@ export function BookingModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A0D12]/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071B3A]/80 backdrop-blur-sm overflow-y-auto"
     >
-      <div className="relative w-full max-w-2xl bg-white text-[#0A0D12] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8">
-        {/* Top Header */}
-        <div className="bg-[#0B172A] text-white px-6 py-5 flex items-center justify-between gap-4">
+      <div className="relative w-full max-w-2xl bg-white text-[#151515] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8">
+        <div className="bg-[#071B3A] text-white px-6 py-5 flex items-center justify-between gap-4 border-b border-[#C9A24A]/35">
           <div>
             <h2
               id="booking-modal-title"
               className="font-display text-xl sm:text-2xl font-semibold"
             >
-              Book Your Armenia Journey
+              Reserve &amp; Choose Settlement Currency
             </h2>
             <p className="text-xs sm:text-sm text-white/75 mt-0.5">
-              Prince Royal Travel · {SITE_CONFIG.phoneDisplay}
+              {settings.company_name} · {settings.phone_display}
             </p>
           </div>
           <button
@@ -155,32 +191,38 @@ export function BookingModal() {
             <div className="flex items-start gap-3.5">
               <CheckCircle2 className="w-7 h-7 text-emerald-700 shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-display text-xl font-semibold text-[#0A0D12]">
-                  Booking Request Confirmed
+                <h3 className="font-display text-xl font-semibold text-[#071B3A]">
+                  Booking Request Logged
                 </h3>
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-                  Thank you, <span className="font-medium text-[#0A0D12]">{fullName}</span>. Your{' '}
-                  <span className="font-medium text-[#0A0D12]">{serviceType}</span> request for{' '}
-                  <span className="font-mono-num">{pickupDate}</span> ({vehicleType}, {passengers}{' '}
-                  passenger{passengers === '1' ? '' : 's'}) has been securely logged.
+                  Thank you, <span className="font-semibold text-[#151515]">{fullName}</span>. Your{' '}
+                  <span className="font-semibold text-[#151515]">{serviceType}</span> inquiry for{' '}
+                  <span className="font-mono-num">
+                    {pickupDate} ({pickupTime})
+                  </span>{' '}
+                  is recorded with status <span className="font-semibold">Quote Pending</span>.
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#F5F6F8] border border-slate-200 text-sm text-slate-700 space-y-1.5">
               {referenceCode && (
                 <p>
-                  <span className="font-semibold">Booking Reference:</span>{' '}
-                  <span className="font-mono-num font-semibold text-[#0B172A]">
+                  <span className="font-semibold">Reference Code:</span>{' '}
+                  <span className="font-mono-num font-semibold text-[#071B3A]">
                     {referenceCode}
                   </span>
                 </p>
               )}
               <p>
-                <span className="font-semibold">Pickup:</span> {pickupLocation}
+                <span className="font-semibold">Route:</span> {pickupLocation} → {destination}
               </p>
               <p>
-                <span className="font-semibold">Destination:</span> {destination}
+                <span className="font-semibold">Currency &amp; Settlement:</span>{' '}
+                <span className="font-mono-num font-semibold text-[#071B3A]">
+                  {preferredCurrency}
+                </span>{' '}
+                · {paymentMethod}
               </p>
               <p>
                 <span className="font-semibold">Contact Provided:</span> {phoneOrEmail}
@@ -188,25 +230,37 @@ export function BookingModal() {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              For immediate confirmation with our dispatch &amp; travel desk, forward this summary
-              directly on WhatsApp or call us at{' '}
-              <a href={SITE_CONFIG.phoneHref} className="font-semibold text-[#0B172A] underline">
-                {SITE_CONFIG.phoneDisplay}
-              </a>
-              .
+              No card has been charged automatically. Our Yerevan desk will confirm availability and
+              share your itemized quote in <span className="font-semibold">{preferredCurrency}</span>{' '}
+              via{' '}
+              <a href={emailHref} className="font-semibold text-[#071B3A] underline">
+                {notificationInfo?.emailRecipient || settings.email}
+              </a>{' '}
+              and WhatsApp ({settings.phone_display}).
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <CityButton
                 variant="gold"
-                href={`https://wa.me/${SITE_CONFIG.whatsappDigits}?text=${whatsappSummary}`}
+                href={notificationInfo?.whatsappUrl || getWhatsAppHref(whatsappSummary)}
                 target="_blank"
                 rel="noopener noreferrer"
                 icon="whatsapp"
               >
-                Send Booking via WhatsApp
+                Send on WhatsApp
               </CityButton>
-              <CallNowButton variant="navy" label="Call +44 7300 092708" />
+              <CityButton
+                variant="navy"
+                href={
+                  notificationInfo?.mailtoUrl ||
+                  `${emailHref}?subject=${encodeURIComponent(
+                    `Booking Request ${referenceCode || ''} - ${serviceType}`
+                  )}`
+                }
+              >
+                Email Copy
+              </CityButton>
+              <CallNowButton variant="blackWhite" label={`Call ${settings.phone_display}`} />
               <CityButton variant="animated" onClick={closeBookingModal}>
                 Close
               </CityButton>
@@ -214,7 +268,6 @@ export function BookingModal() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-4">
-            {/* Hidden spam honeypot field */}
             <div className="sr-only" aria-hidden="true">
               <label htmlFor="bm-website-hp">Company Website</label>
               <input
@@ -238,10 +291,7 @@ export function BookingModal() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label
-                  htmlFor="bm-name"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
+                <label htmlFor="bm-name" className="block text-xs font-semibold text-slate-700 mb-1">
                   Full Name *
                 </label>
                 <input
@@ -252,15 +302,12 @@ export function BookingModal() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="bm-contact"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
+                <label htmlFor="bm-contact" className="block text-xs font-semibold text-slate-700 mb-1">
                   Phone / WhatsApp or Email *
                 </label>
                 <input
@@ -270,16 +317,13 @@ export function BookingModal() {
                   maxLength={140}
                   value={phoneOrEmail}
                   onChange={(e) => setPhoneOrEmail(e.target.value)}
-                  placeholder="+44 ... or name@example.com"
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  placeholder="+374 ... or name@example.com"
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="bm-service"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
+                <label htmlFor="bm-service" className="block text-xs font-semibold text-slate-700 mb-1">
                   Service Required
                 </label>
                 <input
@@ -288,32 +332,29 @@ export function BookingModal() {
                   maxLength={140}
                   value={serviceType}
                   onChange={(e) => setServiceType(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="bm-vehicle"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
+                <label htmlFor="bm-vehicle" className="block text-xs font-semibold text-slate-700 mb-1">
                   Vehicle Category
                 </label>
                 <select
                   id="bm-vehicle"
                   value={vehicleType}
                   onChange={(e) => setVehicleType(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                 >
                   {[
                     'Luxury Sedan',
                     'Premium SUV',
-                    'Standard SUV (4x4)',
-                    'Comfort Car',
+                    'SUV / Family 4x4',
+                    'Comfort Sedan',
                     'Economy Car',
                     'VIP Van / Minibus',
                     'Sports Bike Rental',
-                    'Not Applicable (Hotel / Flight / Visa)',
+                    'Not Applicable (Tour / Halal / Business Setup)',
                   ].map((v) => (
                     <option key={v} value={v}>
                       {v}
@@ -323,10 +364,7 @@ export function BookingModal() {
               </div>
 
               <div>
-                <label
-                  htmlFor="bm-pickup"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
+                <label htmlFor="bm-pickup" className="block text-xs font-semibold text-slate-700 mb-1">
                   Pickup Location
                 </label>
                 <input
@@ -335,16 +373,13 @@ export function BookingModal() {
                   maxLength={160}
                   value={pickupLocation}
                   onChange={(e) => setPickupLocation(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="bm-destination"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
-                  Destination / Route
+                <label htmlFor="bm-destination" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Drop-Off / Destination
                 </label>
                 <input
                   id="bm-destination"
@@ -352,33 +387,41 @@ export function BookingModal() {
                   maxLength={160}
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="bm-pdate"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
-                  Pickup / Arrival Date
-                </label>
-                <input
-                  id="bm-pdate"
-                  type="date"
-                  min={today}
-                  value={pickupDate}
-                  onChange={(e) => setPickupDate(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label
-                    htmlFor="bm-rdate"
-                    className="block text-xs font-semibold text-slate-700 mb-1"
-                  >
+                  <label htmlFor="bm-pdate" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Pickup Date
+                  </label>
+                  <input
+                    id="bm-pdate"
+                    type="date"
+                    min={today}
+                    value={pickupDate}
+                    onChange={(e) => setPickupDate(e.target.value)}
+                    className="w-full h-11 px-2.5 rounded-lg border border-slate-300 font-mono-num text-xs focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="bm-ptime" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Pickup Time
+                  </label>
+                  <input
+                    id="bm-ptime"
+                    type="time"
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                    className="w-full h-11 px-2.5 rounded-lg border border-slate-300 font-mono-num text-xs focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label htmlFor="bm-rdate" className="block text-xs font-semibold text-slate-700 mb-1">
                     Return Date
                   </label>
                   <input
@@ -387,14 +430,11 @@ export function BookingModal() {
                     min={pickupDate || today}
                     value={returnDate}
                     onChange={(e) => setReturnDate(e.target.value)}
-                    className="w-full h-11 px-2.5 rounded-lg border border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                    className="w-full h-11 px-2.5 rounded-lg border border-slate-300 font-mono-num text-xs focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="bm-pass"
-                    className="block text-xs font-semibold text-slate-700 mb-1"
-                  >
+                  <label htmlFor="bm-pass" className="block text-xs font-semibold text-slate-700 mb-1">
                     Passengers
                   </label>
                   <input
@@ -403,18 +443,60 @@ export function BookingModal() {
                     maxLength={20}
                     value={passengers}
                     onChange={(e) => setPassengers(e.target.value)}
-                    className="w-full h-11 px-3 rounded-lg border border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                    className="w-full h-11 px-3 rounded-lg border border-slate-300 font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
                   />
                 </div>
+              </div>
+
+              {/* Currency & International Payment Options */}
+              <div>
+                <label htmlFor="bm-currency" className="block text-xs font-semibold text-slate-700 mb-1">
+                  Preferred Currency
+                </label>
+                <select
+                  id="bm-currency"
+                  value={preferredCurrency}
+                  onChange={(e) => {
+                    const next = e.target.value as SupportedCurrency;
+                    setPreferredCurrency(next);
+                    setGlobalCurrency(next);
+                  }}
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white font-mono-num text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                >
+                  {SUPPORTED_CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} — {c.label} ({c.symbol})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="bm-pay-method"
+                  className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1"
+                >
+                  <CreditCard className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+                  <span>Payment Preference</span>
+                </label>
+                <select
+                  id="bm-pay-method"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full h-11 px-3 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
+                >
+                  {PAYMENT_METHODS.map((pm) => (
+                    <option key={pm.id} value={pm.id}>
+                      {pm.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor="bm-notes"
-                className="block text-xs font-semibold text-slate-700 mb-1"
-              >
-                Flight Number, Chauffeur Preference, or Special Requests
+              <label htmlFor="bm-notes" className="block text-xs font-semibold text-slate-700 mb-1">
+                Flight Number, Chauffeur Preference, Halal Dining or Special Requests
               </label>
               <textarea
                 id="bm-notes"
@@ -422,12 +504,17 @@ export function BookingModal() {
                 maxLength={800}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Share arrival flight details, child seat needs, or preferred hotels..."
-                className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C59B43]"
+                placeholder="Share arrival flight details, self-drive or chauffeur preference, Halal stops..."
+                className="w-full p-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A24A]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="p-3 rounded-lg bg-[#F5F6F8] border border-slate-200 text-xs text-slate-600">
+              Online card checkout links and bank invoices are issued after our Yerevan concierge
+              confirms live vehicle or tour availability in <span className="font-semibold">{preferredCurrency}</span>.
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div className="flex flex-wrap gap-3">
                 <CityButton type="submit" variant="gold">
                   {submitting ? 'Submitting...' : 'Submit Booking Request'}
@@ -435,16 +522,14 @@ export function BookingModal() {
                 <WhatsAppButton
                   variant="blackWhite"
                   label="WhatsApp Directly"
-                  message={`Hello, I am inquiring about ${serviceType} in Armenia (${vehicleType}, ${passengers} passengers).`}
+                  message={`Hello, I am inquiring about ${serviceType} (${vehicleType}, ${preferredCurrency}) in Armenia.`}
                 />
               </div>
               <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-slate-500 hover:text-[#0B172A] underline"
+                href={phoneHref}
+                className="text-xs font-mono-num text-slate-600 hover:text-[#071B3A] underline"
               >
-                Direct Line: {SITE_CONFIG.phoneDisplay}
+                {settings.phone_display}
               </a>
             </div>
           </form>

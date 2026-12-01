@@ -1,0 +1,25 @@
+/*
+Theme Name: Prince Royal Travel Rental LLC
+Theme URI: https://princeroyaltours.am
+Author: Prince Royal Travel Rental LLC
+Author URI: https://princeroyaltours.am
+Description: Custom luxury WordPress & Elementor theme for Prince Royal Travel Rental LLC (Yerevan, Armenia). Features Royal Navy Blue (#071B3A) and Luxury Gold (#C9A24A) brand tokens, 8 modular Elementor widgets, international currency switcher (USD, AMD, EUR, GBP), WhatsApp & email booking dispatch, and 5 importable Elementor page templates.
+Version: 2.0.0
+Requires at least: 6.2
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: prince-royal-travel
+*/
+
+:root {
+  --pr-navy: #071B3A;
+  --pr-navy-deep: #041024;
+  --pr-gold: #C9A24A;
+  --pr-gold-soft: #DFBA69;
+  --pr-white: #FFFFFF;
+  --pr-charcoal: #151515;
+  --pr-grey: #F5F6F8;
+  --pr-border: rgba(7, 27, 58, 0.12);
+}

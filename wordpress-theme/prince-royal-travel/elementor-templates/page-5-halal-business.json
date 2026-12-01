@@ -1,0 +1,72 @@
+{
+  "version": "0.4",
+  "title": "Page 5 — Halal Food & Business Services",
+  "type": "page",
+  "content": [
+    {
+      "id": "pr_hb_hero_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_hb_hero_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_hb_hero_w",
+              "elType": "widget",
+              "widgetType": "pr_hero_widget",
+              "settings": {
+                "eyebrow": "Yerevan Concierge & Corporate Desk",
+                "headline": "Halal Food Concierge & Armenia Business Setup",
+                "description": "Verified Halal dining planning across Armenian tour routes alongside executive consultancy and local LLC company formation support in Yerevan.",
+                "primary_cta_label": "Request Concierge Consultation"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_hb_main_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_hb_main_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_hb_main_w",
+              "elType": "widget",
+              "widgetType": "pr_halal_business_widget",
+              "settings": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr_hb_form_sec",
+      "elType": "section",
+      "settings": {},
+      "elements": [
+        {
+          "id": "pr_hb_form_col",
+          "elType": "column",
+          "settings": { "_column_size": 100 },
+          "elements": [
+            {
+              "id": "pr_hb_form_w",
+              "elType": "widget",
+              "widgetType": "pr_booking_currency_widget",
+              "settings": { "heading": "Submit Halal Concierge or Business Setup Inquiry" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

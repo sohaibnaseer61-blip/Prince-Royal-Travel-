@@ -20,7 +20,7 @@ export function FinalCtaSection() {
       <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-wider uppercase text-[#DFBA69] mb-3">
-            Personal Concierge &amp; Reservations · +44 7300 092708
+            Yerevan, Armenia · Personal Concierge &amp; Reservations · +374 93 365598
           </p>
           <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.12]">
             Your Armenian Adventure Starts Here
