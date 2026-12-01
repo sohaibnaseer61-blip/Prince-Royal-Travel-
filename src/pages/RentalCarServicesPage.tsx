@@ -8,8 +8,8 @@ import { SeoHead } from '../components/SeoHead';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { FLEET_CATEGORIES, FleetCategory } from '../data/fleet';
-import { IMAGES } from '../data/siteConfig';
+import { FLEET_CATEGORIES, FleetCategory } from '../catalog/fleet';
+import { IMAGES } from '../catalog/siteConfig';
 
 type FleetFilter = 'all' | 'standard' | 'luxury' | 'vans';
 

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { SERVICES, ServiceItem } from '../data/services';
-import { IMAGES, SITE_CONFIG, SOCIAL_CHANNELS, SocialChannel } from '../data/siteConfig';
+import { SERVICES, ServiceItem } from '../catalog/services';
+import { IMAGES, SITE_CONFIG, SOCIAL_CHANNELS, SocialChannel } from '../catalog/siteConfig';
 
 export interface SiteSettingsMap {
   company_name: string;

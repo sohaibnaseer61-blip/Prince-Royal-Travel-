@@ -7,8 +7,8 @@ import { YerevanLocationMap } from '../components/YerevanLocationMap';
 import { useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { ARMENIA_DESTINATIONS } from '../data/destinations';
-import { IMAGES } from '../data/siteConfig';
+import { ARMENIA_DESTINATIONS } from '../catalog/destinations';
+import { IMAGES } from '../catalog/siteConfig';
 
 export function ArmeniaToursPage() {
   const { openBookingModal, navigate } = useRouter();

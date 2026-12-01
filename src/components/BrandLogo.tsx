@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from '../data/siteConfig';
+import { SITE_CONFIG } from '../catalog/siteConfig';
 
 interface BrandLogoProps {
   variant?: 'header' | 'plaque' | 'compact' | 'crest';

@@ -1,5 +1,5 @@
 import { useRouter } from '../context/RouterContext';
-import { IMAGES } from '../data/siteConfig';
+import { IMAGES } from '../catalog/siteConfig';
 import { CallNowButton, CityButton, WhatsAppButton } from './ActionButtons';
 import { ResilientImage } from './ResilientImage';
 

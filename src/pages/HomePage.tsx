@@ -25,10 +25,10 @@ import { YerevanLocationMap } from '../components/YerevanLocationMap';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { ARMENIA_DESTINATIONS } from '../data/destinations';
-import { FLEET_CATEGORIES, FleetCategory } from '../data/fleet';
-import { TOUR_PACKAGES } from '../data/packages';
-import { IMAGES, SITE_CONFIG } from '../data/siteConfig';
+import { ARMENIA_DESTINATIONS } from '../catalog/destinations';
+import { FLEET_CATEGORIES, FleetCategory } from '../catalog/fleet';
+import { TOUR_PACKAGES } from '../catalog/packages';
+import { IMAGES, SITE_CONFIG } from '../catalog/siteConfig';
 import { apiRequest } from '../lib/apiClient';
 
 export function HomePage() {

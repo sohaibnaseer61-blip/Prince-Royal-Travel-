@@ -7,8 +7,8 @@ import { SeoHead } from '../components/SeoHead';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { TOUR_PACKAGES, PackageCategory } from '../data/packages';
-import { IMAGES } from '../data/siteConfig';
+import { TOUR_PACKAGES, PackageCategory } from '../catalog/packages';
+import { IMAGES } from '../catalog/siteConfig';
 
 const PACKAGE_FILTERS: Array<'All' | PackageCategory> = [
   'All',

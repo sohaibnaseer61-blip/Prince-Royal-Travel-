@@ -1,4 +1,4 @@
-import type { SocialChannel } from '../data/siteConfig';
+import type { SocialChannel } from '../catalog/siteConfig';
 
 export function SocialBrandIcon({
   id,

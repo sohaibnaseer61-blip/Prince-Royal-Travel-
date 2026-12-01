@@ -2,7 +2,7 @@ import { Globe, Mail, MapPin, PhoneCall, ShieldCheck } from 'lucide-react';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { MAIN_NAVIGATION, SITE_CONFIG } from '../data/siteConfig';
+import { MAIN_NAVIGATION, SITE_CONFIG } from '../catalog/siteConfig';
 import { CallNowButton, WhatsAppButton } from './ActionButtons';
 import { BrandLogo } from './BrandLogo';
 import { SocialBrandIcon } from './SocialBrandIcons';

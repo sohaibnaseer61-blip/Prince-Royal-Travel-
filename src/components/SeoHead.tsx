@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { SITE_CONFIG } from '../data/siteConfig';
-import { ServiceFaq } from '../data/services';
+import { SITE_CONFIG } from '../catalog/siteConfig';
+import { ServiceFaq } from '../catalog/services';
 
 export interface BreadcrumbSchemaItem {
   name: string;

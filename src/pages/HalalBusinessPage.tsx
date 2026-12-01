@@ -7,7 +7,7 @@ import { SeoHead } from '../components/SeoHead';
 import { useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
-import { IMAGES } from '../data/siteConfig';
+import { IMAGES } from '../catalog/siteConfig';
 import { apiRequest } from '../lib/apiClient';
 
 export function HalalBusinessPage() {

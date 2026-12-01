@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FLEET_CATEGORIES, FleetCategory } from '../data/fleet';
+import { FLEET_CATEGORIES, FleetCategory } from '../catalog/fleet';
 
 export function useFleet() {
   const [fleet, setFleet] = useState<FleetCategory[]>(FLEET_CATEGORIES);
