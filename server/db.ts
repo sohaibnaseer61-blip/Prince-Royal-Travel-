@@ -321,7 +321,7 @@ if (settingsCountRow.count === 0) {
       'hero_description',
       'Operating from Yerevan across Armenia and worldwide—delivering modern airport transfers, luxury & self-drive car rentals, custom holiday packages, and complete business setup support.',
     ],
-    ['hero_image', '/assets/aistudio/image_1cba6ed4.png'],
+    ['hero_image', '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg'],
     ['tiktok_url', 'https://www.tiktok.com/@mr.prince.khokhar?_r=1&_t=ZS-9Bl7aFx2MUh'],
     ['youtube_url', 'https://youtube.com/@princeroyaltravel?si=F9hKFOpApWvTCsXx'],
     ['facebook_url', 'https://www.facebook.com/'],
@@ -332,8 +332,8 @@ if (settingsCountRow.count === 0) {
 }
 
 // Upgrade default hero & comfort sedan / halal photos if they are still referencing superseded defaults
-db.prepare("UPDATE site_settings SET value = '/assets/aistudio/image_1cba6ed4.png' WHERE key = 'hero_image' AND value IN ('/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
-db.prepare("UPDATE site_pages SET hero_image = '/assets/aistudio/image_1cba6ed4.png' WHERE slug = '/' AND hero_image IN ('/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
+db.prepare("UPDATE site_settings SET value = '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg' WHERE key = 'hero_image' AND value IN ('/assets/aistudio/image_1cba6ed4.png', '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
+db.prepare("UPDATE site_pages SET hero_image = '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg' WHERE slug = '/' AND hero_image IN ('/assets/aistudio/image_1cba6ed4.png', '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
 db.prepare("UPDATE fleet_listings SET image_url = '/src/assets/images/fleet_comfort_sedan_1796114941911.jpg' WHERE id = 'comfort-cars' AND image_url = '/src/assets/images/fleet_luxury_sedan_1795639434586.jpg'").run();
 db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dining_luxury_1796114943166.jpg' WHERE slug = 'halal-food' AND image_url = '/src/assets/images/halal_food_armenia_1795949941831.jpg'").run();
 
@@ -351,7 +351,7 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
       '1. Home',
       'Travel More... Live Better...',
       'Prince Royal Travel Rental LLC — Luxury & economy car rental, 24/7 EVN airport transfers, Armenia tours, worldwide holiday packages, Halal dining coordination, and business setup from Yerevan.',
-      '/assets/aistudio/image_1cba6ed4.png',
+      '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg',
       'Prince Royal Travel Rental LLC | Yerevan, Armenia — Car Rental, Tours & Travel Desk',
       'Official website of Prince Royal Travel Rental LLC in Yerevan, Armenia. Reserve luxury & economy rental cars, Zvartnots Airport (EVN) transfers, Armenia tour packages, Halal dining coordination, and business setup support.',
     ],

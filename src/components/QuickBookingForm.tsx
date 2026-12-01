@@ -78,7 +78,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
     <form
       onSubmit={handleSubmit}
       aria-label="Quick Trip & Vehicle Booking Form"
-      className={`bg-white text-[#151515] rounded-2xl shadow-2xl border border-slate-200 ${
+      className={`bg-white/95 backdrop-blur-md text-[#151515] rounded-2xl shadow-2xl border border-[#C9A24A]/30 ${
         compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8'
       }`}
     >

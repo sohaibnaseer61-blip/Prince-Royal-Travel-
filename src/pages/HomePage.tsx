@@ -116,28 +116,28 @@ export function HomePage() {
         breadcrumbs={[{ name: 'Home', path: '/' }]}
       />
 
-      {/* 1. CLEAN UNOBSTRUCTED HERO VISUAL SHOWCASE */}
-      <section className="relative bg-[#071B3A] overflow-hidden">
-        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[660px] bg-[#071B3A]">
+      {/* 1. LUXURY CINEMATIC HERO WITH GLASS-EFFECT BRAND CARD & QUICK BOOKING ENGINE */}
+      <section className="relative bg-[#071B3A] text-white overflow-hidden border-b border-[#C9A24A]/45">
+        <div className="pointer-events-none absolute inset-0">
           <ResilientImage
             src={settings.hero_image || IMAGES.heroYerevanTwilight}
-            alt="Luxury dark navy SUV driving through golden-hour Yerevan with Mount Ararat, Armenian cathedral, and aircraft overhead"
+            alt="Black Mercedes-Benz luxury sedan parked before snow-capped Mount Ararat, historic Armenian monastery church, and flying airplane in a clear blue sky"
             loading="eager"
             className="w-full h-full object-cover object-center"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-[#071B3A] via-[#071B3A]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#071B3A]/78 via-[#071B3A]/35 to-[#071B3A]/15" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#071B3A]/20 via-transparent to-[#071B3A]/88" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A24A]/70 to-transparent" />
         </div>
-      </section>
 
-      {/* 1B. HERO BRAND DECK & QUICK BOOKING BAR (BELOW IMAGE SO PHOTO REMAINS 100% CLEAR) */}
-      <section className="bg-[#071B3A] text-white border-t border-[#C9A24A]/35">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pt-10 sm:pb-16 space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-4">
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-20 sm:pb-16 space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            {/* Left: Glass-Effect Luxury Brand & Headline Card */}
+            <div className="lg:col-span-6 rounded-2xl bg-[#071B3A]/62 backdrop-blur-md border border-[#C9A24A]/45 p-6 sm:p-8 shadow-[0_24px_60px_-15px_rgba(4,16,36,0.75)] space-y-5">
               <div className="flex items-center gap-4">
                 <BrandLogo variant="compact" />
-                <div className="border-l border-[#C9A24A]/50 pl-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24A]">
+                <div className="border-l border-[#C9A24A]/60 pl-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFBA69]">
                     {settings.location}
                   </p>
                   <p className="font-display text-lg sm:text-xl font-semibold text-white">
@@ -146,44 +146,49 @@ export function HomePage() {
                 </div>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08]">
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08] text-balance drop-shadow-[0_2px_10px_rgba(4,16,36,0.7)]">
                 {settings.hero_title || SITE_CONFIG.tagline}
               </h1>
 
-              <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+              <p className="text-sm sm:text-base text-white/92 leading-relaxed">
                 {settings.hero_description}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/75">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/85 pt-1">
                 <span>Self-Drive &amp; Chauffeur Fleet</span>
-                <span className="text-[#C9A24A]" aria-hidden="true">
+                <span className="text-[#DFBA69]" aria-hidden="true">
                   ·
                 </span>
                 <span>24/7 Airport Pickup (EVN)</span>
-                <span className="text-[#C9A24A]" aria-hidden="true">
+                <span className="text-[#DFBA69]" aria-hidden="true">
                   ·
                 </span>
                 <span>Armenia Tours &amp; Worldwide Packages</span>
-                <span className="text-[#C9A24A]" aria-hidden="true">
+                <span className="text-[#DFBA69]" aria-hidden="true">
                   ·
                 </span>
                 <span className="font-mono-num text-[#DFBA69]">USD · AMD · EUR · GBP</span>
               </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <CityButton
+                  variant="gold"
+                  onClick={() => openBookingModal({ preferredCurrency: currency })}
+                >
+                  Book Your Trip
+                </CityButton>
+                <WhatsAppButton variant="glass" label={`WhatsApp ${settings.phone_display}`} />
+                <CallNowButton variant="navy" label="Call Yerevan Desk" />
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <CityButton
-                variant="gold"
-                onClick={() => openBookingModal({ preferredCurrency: currency })}
-              >
-                Book Your Trip
-              </CityButton>
-              <WhatsAppButton variant="glass" label={`WhatsApp ${settings.phone_display}`} />
-              <CallNowButton variant="navy" label="Call Yerevan Desk" />
-            </div>
+            {/* Right: Open Scenic Showcase Space for Mercedes-Benz, Historic Monastery, Snowy Ararat & Airplane */}
+            <div className="hidden lg:block lg:col-span-6 min-h-[280px]" aria-hidden="true" />
           </div>
 
-          <QuickBookingForm compact />
+          <div className="rounded-2xl p-1.5 sm:p-2 bg-[#071B3A]/40 backdrop-blur-md border border-[#C9A24A]/40 shadow-[0_24px_60px_-12px_rgba(4,16,36,0.7)]">
+            <QuickBookingForm compact />
+          </div>
         </div>
       </section>
 
