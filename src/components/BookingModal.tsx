@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   PAYMENT_METHODS,
   SUPPORTED_CURRENCIES,
@@ -10,6 +10,7 @@ import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { apiRequest } from '../lib/apiClient';
 import { CallNowButton, CityButton, WhatsAppButton } from './ActionButtons';
+import { CheckVerifiedIcon, CreditCardModernIcon } from './ModernIcons';
 
 export function BookingModal() {
   const { bookingModalOpen, bookingPreset, closeBookingModal } = useRouter();
@@ -189,7 +190,7 @@ export function BookingModal() {
         {submitted ? (
           <div className="p-6 sm:p-8 space-y-5">
             <div className="flex items-start gap-3.5">
-              <CheckCircle2 className="w-7 h-7 text-emerald-700 shrink-0 mt-0.5" />
+              <CheckVerifiedIcon className="w-7 h-7 text-emerald-700 shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-display text-xl font-semibold text-[#071B3A]">
                   Booking Request Logged
@@ -476,7 +477,7 @@ export function BookingModal() {
                   htmlFor="bm-pay-method"
                   className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1"
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+                  <CreditCardModernIcon className="w-4 h-4 text-[#9E7823]" />
                   <span>Payment Preference</span>
                 </label>
                 <select

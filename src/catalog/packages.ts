@@ -59,7 +59,7 @@ export const TOUR_PACKAGES: TourPackageItem[] = [
       'Sunset photography stops facing Mount Ararat',
     ],
     image: IMAGES.tsaghkadzorAlpine,
-    imageAlt: 'Snow-capped Caucasus peaks and alpine ropeway in Tsaghkadzor Armenia',
+    imageAlt: 'Boutique alpine mountain chalet hotel overlooking snow-dusted Caucasus peaks in Tsaghkadzor, Armenia',
     galleryImages: [IMAGES.tsaghkadzorAlpine, IMAGES.yerevanCascade, IMAGES.geghardMonastery],
   },
   {
@@ -135,7 +135,7 @@ export const TOUR_PACKAGES: TourPackageItem[] = [
       'Single contact desk in Yerevan via WhatsApp or email',
     ],
     image: IMAGES.worldwideTravel,
-    imageAlt: 'Iconic worldwide landmarks for international travel packages',
+    imageAlt: 'Sunlit Mediterranean stone luxury resort terrace and infinity pool overlooking calm coastal waters',
     galleryImages: [IMAGES.worldwideTravel, IMAGES.airportSunset, IMAGES.luxurySedan],
   },
 ];

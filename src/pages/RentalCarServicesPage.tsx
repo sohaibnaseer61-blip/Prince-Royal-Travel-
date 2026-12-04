@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react';
-import { CalendarClock, Car, CheckCircle2, Coins, Luggage, ShieldCheck, Users } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import { CityButton, WhatsAppButton } from '../components/ActionButtons';
+import {
+  CheckVerifiedIcon,
+  CoinsModernIcon,
+  LuggageTourIcon,
+  LuxuryCarIcon,
+  PassengersModernIcon,
+  ShieldVerifiedIcon,
+} from '../components/ModernIcons';
 import { PageHero } from '../components/PageHero';
 import { QuickBookingForm } from '../components/QuickBookingForm';
 import { ResilientImage } from '../components/ResilientImage';
+import { Reveal } from '../components/Reveal';
 import { SeoHead } from '../components/SeoHead';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
@@ -35,7 +44,7 @@ export function RentalCarServicesPage() {
     hero_title: 'Rental Car Services in Armenia',
     hero_subtitle:
       'Economy, comfort, 4x4 SUVs, flagship luxury cars, VIP vans, and long-term vehicle hire in Yerevan—available with self-drive or private driver.',
-    hero_image: IMAGES.comfortSedan,
+    hero_image: IMAGES.luxuryTouringYerevan,
     seo_title: 'Rental Car Services in Armenia | Prince Royal Travel Rental LLC',
     meta_description:
       'Economy cars, comfort sedans, SUVs, luxury fleet, self-drive, chauffeur-driven, and long-term car rental in Yerevan, Armenia.',
@@ -66,7 +75,8 @@ export function RentalCarServicesPage() {
         title={meta.hero_title}
         subtitle={meta.hero_subtitle}
         image={meta.hero_image}
-        imageAlt="Modern metallic executive touring sedan parked in Yerevan facing Mount Ararat"
+        imageAlt="Silver-graphite luxury touring sedan parked on a sunlit pink-tuff stone boulevard in Yerevan Armenia"
+        imagePosition="object-[68%_center] lg:object-center"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Rental Car Services', path: '/car-rental' },
@@ -84,16 +94,16 @@ export function RentalCarServicesPage() {
 
       {/* Self-Drive, Chauffeur & Long-Term Pillars */}
       <section className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              icon: Car,
+              icon: LuxuryCarIcon,
               title: 'Self-Drive Car Rental',
               desc: 'Collect at Zvartnots Airport (EVN) or your Yerevan hotel with flexible daily or weekly rental options.',
               cta: 'Book Self-Drive',
             },
             {
-              icon: ShieldCheck,
+              icon: ShieldVerifiedIcon,
               title: 'Chauffeur-Driven Hire',
               desc: 'Experienced local drivers fluent on Armenia’s mountain passes, city venues, and VIP airport arrivals.',
               cta: 'Book with Driver',
@@ -109,10 +119,10 @@ export function RentalCarServicesPage() {
             return (
               <div
                 key={mode.title}
-                className="p-6 rounded-2xl bg-[#F5F6F8] border border-slate-200 flex flex-col justify-between gap-4"
+                className="p-6 rounded-2xl bg-[#F5F6F8] border border-slate-200 flex flex-col justify-between gap-4 hover:border-[#C9A24A]/60 transition-colors"
               >
                 <div>
-                  <div className="w-11 h-11 rounded-xl bg-[#071B3A] text-[#C9A24A] flex items-center justify-center mb-4">
+                  <div className="w-11 h-11 rounded-xl bg-[#071B3A] text-[#DFBA69] border border-[#C9A24A]/45 flex items-center justify-center mb-4">
                     <ModeIcon className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <h2 className="font-display text-xl font-semibold text-[#071B3A]">
@@ -135,7 +145,7 @@ export function RentalCarServicesPage() {
               </div>
             );
           })}
-        </div>
+        </Reveal>
       </section>
 
       {/* Full Vehicle Fleet Grid with Filter & Multi-Currency Controls */}
@@ -159,7 +169,7 @@ export function RentalCarServicesPage() {
             <div className="flex flex-wrap items-center gap-3">
               {/* Currency Selector */}
               <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200">
-                <Coins className="w-3.5 h-3.5 text-[#9E7823] ml-2" aria-hidden="true" />
+                <CoinsModernIcon className="w-4 h-4 text-[#9E7823] ml-2" />
                 {SUPPORTED_CURRENCIES.map((c) => (
                   <button
                     key={c.code}
@@ -205,14 +215,14 @@ export function RentalCarServicesPage() {
             {filteredFleet.map((car) => (
               <article
                 key={car.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#C9A24A] transition-all flex flex-col justify-between"
+                className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#C9A24A] transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="aspect-[16/10] bg-[#071B3A] overflow-hidden">
                     <ResilientImage
                       src={car.image}
                       alt={car.imageAlt}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-6 space-y-3">
@@ -238,11 +248,11 @@ export function RentalCarServicesPage() {
 
                     <div className="p-3.5 rounded-xl bg-[#F5F6F8] border border-slate-200 grid grid-cols-2 gap-2.5 text-xs text-[#151515]">
                       <span className="flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#C9A24A]" />
+                        <PassengersModernIcon className="w-4 h-4 text-[#9E7823]" />
                         {car.passengers}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <Luggage className="w-3.5 h-3.5 text-[#C9A24A]" />
+                        <LuggageTourIcon className="w-4 h-4 text-[#9E7823]" />
                         {car.luggage}
                       </span>
                       <span className="col-span-2 text-slate-600">
@@ -253,7 +263,7 @@ export function RentalCarServicesPage() {
                     <ul className="space-y-1.5 text-xs text-slate-600 pt-1">
                       {car.features.map((f) => (
                         <li key={f} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#C9A24A] shrink-0 mt-0.5" />
+                          <CheckVerifiedIcon className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
                           <span>{f}</span>
                         </li>
                       ))}
@@ -286,12 +296,12 @@ export function RentalCarServicesPage() {
           </div>
 
           {/* Sports Bike Rental Callout */}
-          <div className="rounded-2xl bg-[#071B3A] text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center border border-[#C9A24A]/35">
-            <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full bg-[#041024]">
+          <Reveal className="group rounded-2xl bg-[#071B3A] text-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center border border-[#C9A24A]/35">
+            <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full bg-[#041024] overflow-hidden">
               <ResilientImage
                 src={IMAGES.sportsBike}
                 alt="Modern dark navy and gold sports motorcycle for rent in Yerevan Armenia"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <div className="lg:col-span-7 p-6 sm:p-10 space-y-4">
@@ -326,7 +336,7 @@ export function RentalCarServicesPage() {
                 />
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>

@@ -1,6 +1,8 @@
 import React from 'react';
-import { ArrowRight, MessageCircle, PhoneCall } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
+import { CalendarCheckIcon, PhoneDuotoneIcon } from './ModernIcons';
+import { SocialBrandIcon } from './SocialBrandIcons';
 
 export type CityButtonVariant =
   | 'gold'
@@ -20,7 +22,7 @@ interface CityButtonProps {
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
   className?: string;
-  icon?: 'arrow' | 'whatsapp' | 'phone' | 'none';
+  icon?: 'arrow' | 'whatsapp' | 'phone' | 'calendar' | 'none';
   ariaLabel?: string;
 }
 
@@ -59,9 +61,15 @@ export function CityButton({
         aria-hidden="true"
       />
     ) : icon === 'whatsapp' ? (
-      <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <SocialBrandIcon
+        id="whatsapp"
+        variant={variant === 'gold' || variant === 'animated' ? 'brand' : 'mono'}
+        className="w-4 h-4 shrink-0"
+      />
     ) : icon === 'phone' ? (
-      <PhoneCall className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <PhoneDuotoneIcon className="w-4 h-4 shrink-0" />
+    ) : icon === 'calendar' ? (
+      <CalendarCheckIcon className="w-4 h-4 shrink-0" />
     ) : null;
 
   const combined = `${baseClasses} ${VARIANT_CLASSES[variant]} ${className}`;
@@ -76,7 +84,7 @@ export function CityButton({
         aria-label={ariaLabel}
         className={combined}
       >
-        {icon === 'whatsapp' || icon === 'phone' ? iconEl : null}
+        {icon === 'whatsapp' || icon === 'phone' || icon === 'calendar' ? iconEl : null}
         <span>{children}</span>
         {icon === 'arrow' ? iconEl : null}
       </a>
@@ -91,7 +99,7 @@ export function CityButton({
       aria-label={ariaLabel}
       className={combined}
     >
-      {icon === 'whatsapp' || icon === 'phone' ? iconEl : null}
+      {icon === 'whatsapp' || icon === 'phone' || icon === 'calendar' ? iconEl : null}
       <span>{children}</span>
       {icon === 'arrow' ? iconEl : null}
     </button>

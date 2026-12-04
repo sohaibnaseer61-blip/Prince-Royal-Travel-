@@ -1,24 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { CityButton, WhatsAppButton } from '../components/ActionButtons';
+import { FloatingWhatsAppButton } from '../components/FloatingWhatsAppButton';
 import {
-  ArrowRight,
-  Briefcase,
-  Car,
-  CheckCircle2,
-  Coins,
-  Compass,
-  CreditCard,
-  Luggage,
-  Mail,
-  MapPin,
-  PhoneCall,
-  Plane,
-  ShieldCheck,
-  Users,
-  Utensils,
-} from 'lucide-react';
-import { CallNowButton, CityButton, WhatsAppButton } from '../components/ActionButtons';
+  BusinessBriefcaseIcon,
+  CheckVerifiedIcon,
+  CoinsModernIcon,
+  CommercialPlaneIcon,
+  CompassRouteIcon,
+  CreditCardModernIcon,
+  HalalDiningIcon,
+  LuggageTourIcon,
+  LuxuryCarIcon,
+  MailDuotoneIcon,
+  MapPinDuotoneIcon,
+  PassengersModernIcon,
+  PhoneDuotoneIcon,
+  ShieldVerifiedIcon,
+} from '../components/ModernIcons';
 import { QuickBookingForm } from '../components/QuickBookingForm';
 import { ResilientImage } from '../components/ResilientImage';
+import { Reveal } from '../components/Reveal';
 import { SeoHead } from '../components/SeoHead';
 import { YerevanLocationMap } from '../components/YerevanLocationMap';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
@@ -49,6 +51,8 @@ export function HomePage() {
   const [inqSuccessRef, setInqSuccessRef] = useState('');
   const [inqNotifUrl, setInqNotifUrl] = useState('');
 
+  const heroParallaxRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     fetch('/api/fleet')
       .then((res) => (res.ok ? res.json() : null))
@@ -58,6 +62,37 @@ export function HomePage() {
         }
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const el = heroParallaxRef.current;
+      if (!el) return;
+      const y = Math.min(window.scrollY, 600);
+      const scale = 1 + y * 0.0001;
+      el.style.transform = `translate3d(0, -${(y * 0.04).toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const homeMeta = getPageMeta('/', {
@@ -115,88 +150,73 @@ export function HomePage() {
         breadcrumbs={[{ name: 'Home', path: '/' }]}
       />
 
-      {/* 1. CLEAN FULL-HD HERO SHOWCASE IMAGE (100% UNOBSTRUCTED) */}
-      <section className="relative bg-[#071B3A] overflow-hidden">
-        <div className="relative w-full aspect-[16/9] max-h-[820px] bg-[#071B3A]">
-          <ResilientImage
-            src={settings.hero_image || IMAGES.heroYerevanTwilight}
-            alt="Luxury blue Hyundai SUV with snowy mountain peaks, world travel landmarks, and airplane overhead"
-            loading="eager"
-            className="w-full h-full object-cover object-top"
-          />
+      {/* 1. FULL-WIDTH PANORAMIC ARMENIA CAR, AIRPLANE & MOUNT ARARAT HERO */}
+      <section className="relative w-full flex flex-col sm:block hero-showcase-frame bg-[#071B3A] text-white overflow-hidden">
+        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5 sm:pt-10 sm:pb-10 lg:pt-12 lg:pb-12">
+          <div className="max-w-[460px] sm:max-w-[540px] space-y-2.5 sm:space-y-3.5">
+            <p className="text-[11px] sm:text-sm font-semibold uppercase tracking-[0.24em] text-[#F3DC9B] drop-shadow-[0_2px_10px_rgba(4,16,36,0.95)]">
+              PRINCE ROYAL TRAVEL
+            </p>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 bg-gradient-to-t from-[#071B3A] via-[#071B3A]/40 to-transparent" />
-        </div>
-      </section>
+            <h1 className="font-display text-[1.9rem] sm:text-5xl lg:text-[3.3rem] font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_20px_rgba(4,16,36,0.95)]">
+              <span className="text-white">Discover Armenia in </span>
+              <span className="bg-gradient-to-r from-[#F9E8B2] via-[#DFBA69] to-[#C9A24A] bg-clip-text text-transparent">
+                Comfort &amp; Style
+              </span>
+            </h1>
 
-      {/* 1B. UNIFIED EDITORIAL HEADING, DESCRIPTION & QUICK BOOKING DECK */}
-      <section className="relative bg-[#071B3A] text-white">
-        {/* Ambient Full-HD Backdrop Continuation */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <ResilientImage
-            src={settings.hero_image || IMAGES.heroYerevanTwilight}
-            alt=""
-            className="w-full h-full object-cover object-bottom opacity-20 blur-md scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#071B3A]/85 via-[#071B3A]/92 to-[#071B3A]" />
-        </div>
+            <p className="text-xs sm:text-base font-medium tracking-wide text-white/95 leading-relaxed drop-shadow-[0_2px_10px_rgba(4,16,36,0.95)]">
+              <span>Luxury Car Rental</span>
+              <span className="mx-2 text-[#DFBA69]" aria-hidden="true">|</span>
+              <span>Private Tours</span>
+              <span className="mx-2 text-[#DFBA69]" aria-hidden="true">|</span>
+              <span>Airport Transfers</span>
+            </p>
 
-        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-12 pt-2 pb-14 sm:pb-16 space-y-6">
-          <div className="rounded-2xl bg-[#071B3A]/85 backdrop-blur-xl border border-[#C9A24A]/45 p-6 sm:p-8 shadow-[0_24px_60px_-15px_rgba(4,16,36,0.85)]">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div className="max-w-2xl space-y-3.5">
-                <div className="flex items-center gap-3">
-                  <span className="h-[1.5px] w-8 bg-[#C9A24A]" aria-hidden="true" />
-                  <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#DFBA69]">
-                    {settings.company_name} · {settings.location}
-                  </p>
-                </div>
-
-                <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08] text-balance drop-shadow-[0_2px_8px_rgba(4,16,36,0.6)]">
-                  {settings.hero_title || SITE_CONFIG.tagline}
-                </h1>
-
-                <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                  {settings.hero_description}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/85 pt-1">
-                  <span>Self-Drive &amp; Chauffeur Fleet</span>
-                  <span className="text-[#DFBA69]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>24/7 Airport Pickup (EVN)</span>
-                  <span className="text-[#DFBA69]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>Armenia Tours &amp; Worldwide Packages</span>
-                  <span className="text-[#DFBA69]" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="font-mono-num text-[#DFBA69]">USD · AMD · EUR · GBP</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <CityButton
-                  variant="gold"
-                  onClick={() => openBookingModal({ preferredCurrency: currency })}
-                >
-                  Book Your Trip
-                </CityButton>
-                <WhatsAppButton variant="glass" label={`WhatsApp ${settings.phone_display}`} />
-                <CallNowButton variant="navy" label="Call Yerevan Desk" />
-              </div>
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+              <CityButton
+                variant="gold"
+                onClick={() => openBookingModal({ preferredCurrency: currency })}
+              >
+                Book Your Journey
+              </CityButton>
+              <CityButton
+                variant="glass"
+                icon="arrow"
+                onClick={() => navigate('/armenia-tours')}
+                className="bg-[#071B3A]/75 border-[#C9A24A]/70 hover:bg-[#071B3A]/90 hover:border-[#F3DC9B]"
+              >
+                Explore Destinations
+              </CityButton>
             </div>
           </div>
+        </div>
 
-          <QuickBookingForm compact />
+        {/* Mobile: full uncropped 16:9 panoramic photo below text; Tablet/Laptop/Desktop: full-bleed background with left text scrim */}
+        <div
+          className="pointer-events-none relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 sm:h-full overflow-hidden border-t border-[#C9A24A]/35 sm:border-t-0"
+          aria-hidden="true"
+        >
+          <div
+            ref={heroParallaxRef}
+            className="w-full h-full relative will-change-transform origin-center"
+          >
+            <ResilientImage
+              src={settings.hero_image || IMAGES.heroYerevanTwilight}
+              alt="Black Mercedes-Benz GLS luxury SUV overlooking snow-capped Mount Ararat in Armenia while a commercial passenger airplane flies across the sky"
+              loading="eager"
+              className="w-full h-full object-cover object-center sm:object-[center_62%] opacity-100 brightness-[1.02] contrast-[1.04] saturate-[1.02] animate-hero-kenburns"
+            />
+          </div>
+          {/* Measured dark navy contrast scrim behind upper-left typography on tablet/desktop */}
+          <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#071B3A]/85 via-[#071B3A]/45 via-44% to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C9A24A]/70 to-transparent" />
         </div>
       </section>
 
       {/* 2. COMPANY INTRODUCTION & OFFICIAL BRAND BANNER */}
       <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
               Official Agency Profile · Yerevan, Armenia
@@ -219,7 +239,7 @@ export function HomePage() {
                 'Armenia Company Formation & Local Guidance',
               ].map((item) => (
                 <div key={item} className="flex items-start gap-2.5 text-sm text-[#151515]">
-                  <CheckCircle2 className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <CheckVerifiedIcon className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -240,13 +260,71 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="rounded-2xl overflow-hidden border border-[#C9A24A]/40 shadow-2xl bg-[#071B3A]">
-              <img
-                src={SITE_CONFIG.bannerUrl}
-                alt="Prince Royal Travel Rental LLC official horizontal branding banner"
-                className="w-full h-auto object-cover"
-              />
-              <div className="px-6 py-4 bg-[#071B3A] text-white flex flex-wrap items-center justify-between gap-3 border-t border-[#C9A24A]/30">
+            <div className="rounded-2xl overflow-hidden border border-[#C9A24A]/40 shadow-2xl bg-[#071B3A] text-white">
+              <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#DFBA69]">
+                    Travel Services Highlights
+                  </p>
+                  <h3 className="mt-1 font-display text-2xl font-semibold text-white">
+                    Signature Mobility &amp; Concierge
+                  </h3>
+                </div>
+                <span className="h-px w-10 bg-gradient-to-r from-[#C9A24A] to-transparent hidden sm:block" aria-hidden="true" />
+              </div>
+
+              <div className="divide-y divide-white/10">
+                {[
+                  {
+                    icon: LuxuryCarIcon,
+                    title: 'Premium Car Rental',
+                    desc: 'Executive sedans, 4x4 mountain SUVs, and economy models with self-drive or private chauffeur options.',
+                    path: '/car-rental',
+                  },
+                  {
+                    icon: CommercialPlaneIcon,
+                    title: 'Airport Transfers',
+                    desc: 'Punctual 24/7 meet-and-greet pickups and drop-offs at Zvartnots International Airport (EVN).',
+                    path: '/armenia-tours',
+                  },
+                  {
+                    icon: CompassRouteIcon,
+                    title: 'Armenia Tour Experiences',
+                    desc: 'Private sightseeing journeys across Yerevan, Lake Sevan, Garni, Geghard, Dilijan, and Tatev.',
+                    path: '/armenia-tour-packages',
+                  },
+                ].map((highlight) => {
+                  const HighlightIcon = highlight.icon;
+                  return (
+                    <button
+                      key={highlight.title}
+                      type="button"
+                      onClick={() => navigate(highlight.path)}
+                      className="group w-full text-left px-6 py-5 flex items-start gap-4 hover:bg-white/[0.04] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C9A24A]"
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#C9A24A]/20 to-white/[0.04] border border-[#DFBA69]/55 text-[#DFBA69] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] flex items-center justify-center shrink-0 mt-0.5 transition-colors group-hover:border-[#DFBA69] group-hover:bg-[#C9A24A]/25">
+                        <HighlightIcon className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="font-display text-lg font-semibold text-white group-hover:text-[#F3DC9B] transition-colors">
+                            {highlight.title}
+                          </h4>
+                          <ArrowRight
+                            className="w-4 h-4 text-[#C9A24A] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+                          {highlight.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="px-6 py-4 bg-[#041024]/70 text-white flex flex-wrap items-center justify-between gap-3 border-t border-[#C9A24A]/30">
                 <div>
                   <p className="text-xs font-semibold text-[#C9A24A]">{SITE_CONFIG.tagline}</p>
                   <p className="text-xs text-white/75">{settings.location}</p>
@@ -257,12 +335,12 @@ export function HomePage() {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 3. CORE TRAVEL, AIRPORT & MOBILITY SERVICES */}
       <section className="py-16 sm:py-20 bg-[#F5F6F8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
               Integrated Services
@@ -275,23 +353,23 @@ export function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               {
-                icon: Car,
+                icon: LuxuryCarIcon,
                 title: 'Car Rental & Chauffeur Fleet',
                 desc: 'Economy hatchbacks, comfort sedans, 4x4 SUVs, flagship luxury cars, sports bikes, and 7–18 passenger VIP vans.',
                 path: '/car-rental',
                 cta: 'View Rental Fleet',
-                image: IMAGES.luxurySedan,
+                image: IMAGES.luxuryTouringYerevan,
               },
               {
-                icon: Plane,
+                icon: CommercialPlaneIcon,
                 title: '24/7 Airport Pickup & Drop (EVN)',
                 desc: 'Punctual private transfers from Zvartnots International Airport and Shirak Airport with live arrival flight monitoring.',
                 path: '/armenia-tours',
                 cta: 'Explore Transfers',
-                image: IMAGES.vipTransfer,
+                image: IMAGES.airportSunset,
               },
               {
-                icon: Compass,
+                icon: CompassRouteIcon,
                 title: 'Armenia Sightseeing & Tours',
                 desc: 'Private guided routes across Yerevan, Lake Sevan, Garni Temple, Geghard Monastery, Dilijan, Tsaghkadzor, and Tatev.',
                 path: '/armenia-tours',
@@ -299,15 +377,15 @@ export function HomePage() {
                 image: IMAGES.geghardMonastery,
               },
               {
-                icon: Users,
+                icon: LuggageTourIcon,
                 title: 'Armenia & Worldwide Packages',
                 desc: 'Family holidays, couple & honeymoon retreats, weekend escapes, and international flight + hotel coordination.',
                 path: '/armenia-tour-packages',
                 cta: 'View Packages',
-                image: IMAGES.tsaghkadzorAlpine,
+                image: IMAGES.worldwideTravel,
               },
               {
-                icon: Utensils,
+                icon: HalalDiningIcon,
                 title: 'Halal Food & Dining Concierge',
                 desc: 'Reliable Halal restaurant planning in Yerevan and along multi-province sightseeing routes for families & groups.',
                 path: '/halal-food-business',
@@ -315,7 +393,7 @@ export function HomePage() {
                 image: IMAGES.halalFood,
               },
               {
-                icon: Briefcase,
+                icon: BusinessBriefcaseIcon,
                 title: 'Business Setup in Armenia',
                 desc: 'Structured company formation coordination, local business orientation, executive mobility, and consultancy.',
                 path: '/halal-food-business#business-setup',
@@ -335,8 +413,8 @@ export function HomePage() {
                       alt={card.title}
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     />
-                    <div className="w-10 h-10 rounded-xl bg-[#071B3A]/90 border border-[#C9A24A]/50 text-[#C9A24A] flex items-center justify-center absolute bottom-3 left-4">
-                      <IconComp className="w-5 h-5" aria-hidden="true" />
+                    <div className="w-11 h-11 rounded-xl bg-[#071B3A]/92 backdrop-blur-md border border-[#DFBA69]/60 text-[#DFBA69] shadow-lg flex items-center justify-center absolute bottom-3 left-4">
+                      <IconComp className="w-5 h-5" />
                     </div>
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between gap-4">
@@ -359,12 +437,12 @@ export function HomePage() {
               );
             })}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 4. FEATURED RENTAL FLEET PREVIEW */}
       <section className="py-16 sm:py-20 bg-white border-t border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
@@ -377,7 +455,7 @@ export function HomePage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F5F6F8] border border-slate-200">
-                <Coins className="w-3.5 h-3.5 text-[#9E7823] ml-2" aria-hidden="true" />
+                <CoinsModernIcon className="w-4 h-4 text-[#9E7823] ml-2" />
                 {SUPPORTED_CURRENCIES.map((c) => (
                   <button
                     key={c.code}
@@ -403,14 +481,14 @@ export function HomePage() {
             {fleet.slice(0, 6).map((car) => (
               <article
                 key={car.id}
-                className="rounded-2xl bg-[#F5F6F8] border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#C9A24A] transition-all"
+                className="group rounded-2xl bg-[#F5F6F8] border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#C9A24A] hover:shadow-lg transition-all duration-300"
               >
                 <div>
                   <div className="aspect-[16/10] bg-[#071B3A] overflow-hidden">
                     <ResilientImage
                       src={car.image}
                       alt={car.imageAlt}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-5 space-y-2.5">
@@ -428,11 +506,11 @@ export function HomePage() {
                     <p className="text-xs text-slate-600 line-clamp-2">{car.description}</p>
                     <div className="pt-2 border-t border-slate-200/80 grid grid-cols-2 gap-2 text-xs text-slate-700">
                       <span className="inline-flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#C9A24A]" />
+                        <PassengersModernIcon className="w-4 h-4 text-[#9E7823]" />
                         {car.passengers}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Luggage className="w-3.5 h-3.5 text-[#C9A24A]" />
+                        <LuggageTourIcon className="w-4 h-4 text-[#9E7823]" />
                         {car.luggage}
                       </span>
                     </div>
@@ -461,12 +539,12 @@ export function HomePage() {
               </article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 5. ARMENIA DESTINATIONS & TOUR PACKAGES PREVIEW */}
       <section className="py-16 sm:py-20 bg-[#071B3A] text-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24A]">
@@ -568,18 +646,18 @@ export function HomePage() {
               </article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 6. HALAL FOOD & BUSINESS SETUP INTRODUCTION */}
       <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <article className="rounded-2xl overflow-hidden border border-slate-200 bg-[#F5F6F8] grid grid-cols-1 sm:grid-cols-5">
-            <div className="sm:col-span-2 bg-[#071B3A] min-h-[220px]">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <article className="group rounded-2xl overflow-hidden border border-slate-200 bg-[#F5F6F8] grid grid-cols-1 sm:grid-cols-5">
+            <div className="sm:col-span-2 bg-[#071B3A] min-h-[220px] overflow-hidden">
               <ResilientImage
                 src={IMAGES.halalFood}
                 alt="Upscale Halal restaurant spread in Yerevan"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <div className="sm:col-span-3 p-6 flex flex-col justify-between gap-4">
@@ -606,12 +684,12 @@ export function HomePage() {
             </div>
           </article>
 
-          <article className="rounded-2xl overflow-hidden border border-slate-200 bg-[#F5F6F8] grid grid-cols-1 sm:grid-cols-5">
-            <div className="sm:col-span-2 bg-[#071B3A] min-h-[220px]">
+          <article className="group rounded-2xl overflow-hidden border border-slate-200 bg-[#F5F6F8] grid grid-cols-1 sm:grid-cols-5">
+            <div className="sm:col-span-2 bg-[#071B3A] min-h-[220px] overflow-hidden">
               <ResilientImage
                 src={IMAGES.businessSetup}
                 alt="Executive business setup consultancy in Yerevan Armenia"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <div className="sm:col-span-3 p-6 flex flex-col justify-between gap-4">
@@ -637,12 +715,22 @@ export function HomePage() {
               </CityButton>
             </div>
           </article>
-        </div>
+        </Reveal>
+      </section>
+
+      {/* INSTANT BOOKING & DISPATCH STRIP */}
+      <section
+        aria-label="Quick Reservation Strip"
+        className="py-10 sm:py-12 bg-[#071B3A] border-y border-[#C9A24A]/35"
+      >
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <QuickBookingForm compact />
+        </Reveal>
       </section>
 
       {/* 7. GOOGLE MAPS YEREVAN LOCATION & DIRECT INQUIRY / CURRENCY OPTIONS */}
       <section className="py-16 sm:py-20 bg-[#F5F6F8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <YerevanLocationMap />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -664,7 +752,7 @@ export function HomePage() {
 
               <div className="space-y-3 text-sm">
                 <div className="p-4 rounded-xl bg-white/[0.06] border border-white/10 flex items-start gap-3">
-                  <CreditCard className="w-5 h-5 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <CreditCardModernIcon className="w-5 h-5 text-[#DFBA69] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">
                       Pay on Arrival · Bank Invoice · Card Link
@@ -676,7 +764,7 @@ export function HomePage() {
                   </div>
                 </div>
                 <div className="p-4 rounded-xl bg-white/[0.06] border border-white/10 flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <ShieldVerifiedIcon className="w-5 h-5 text-[#DFBA69] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">Instant Email &amp; WhatsApp Dispatch</p>
                     <p className="text-xs text-white/70 mt-1">
@@ -691,15 +779,15 @@ export function HomePage() {
                   href={phoneHref}
                   className="flex items-center gap-2 font-mono-num hover:text-[#C9A24A]"
                 >
-                  <PhoneCall className="w-4 h-4 text-[#C9A24A]" />
+                  <PhoneDuotoneIcon className="w-4 h-4 text-[#DFBA69]" />
                   <span>{settings.phone_display}</span>
                 </a>
                 <a href={emailHref} className="flex items-center gap-2 hover:text-[#C9A24A]">
-                  <Mail className="w-4 h-4 text-[#C9A24A]" />
+                  <MailDuotoneIcon className="w-4 h-4 text-[#DFBA69]" />
                   <span>{settings.email}</span>
                 </a>
                 <p className="flex items-center gap-2 text-white/70">
-                  <MapPin className="w-4 h-4 text-[#C9A24A]" />
+                  <MapPinDuotoneIcon className="w-4 h-4 text-[#DFBA69]" />
                   <span>{settings.location}</span>
                 </p>
               </div>
@@ -850,8 +938,10 @@ export function HomePage() {
               </div>
             </form>
           </div>
-        </div>
+        </Reveal>
       </section>
+
+      <FloatingWhatsAppButton />
     </>
   );
 }

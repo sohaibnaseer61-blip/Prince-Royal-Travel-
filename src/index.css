@@ -32,6 +32,77 @@
   }
 }
 
+.hero-showcase-frame {
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .hero-showcase-frame {
+    height: clamp(500px, 92vh, 1000px);
+  }
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.006) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.012) translate3d(0, 0, 0);
+  }
+}
+
+@media (min-width: 640px) {
+  .animate-hero-kenburns {
+    animation: heroKenBurns 26s ease-in-out infinite alternate;
+    transform-origin: 65% 60%;
+    will-change: transform;
+  }
+}
+
+@keyframes whatsappFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes whatsappPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.animate-whatsapp-float {
+  animation: whatsappFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-whatsapp-pulse {
+  animation: whatsappPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.reveal-ready {
+  transition:
+    opacity 550ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -40,5 +111,16 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-hero-kenburns,
+  .animate-whatsapp-float,
+  .animate-whatsapp-pulse {
+    animation: none !important;
+    transform: none !important;
+  }
+  .reveal-ready {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

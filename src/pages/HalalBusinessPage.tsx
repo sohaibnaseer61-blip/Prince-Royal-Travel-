@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { Briefcase, Building2, CheckCircle2, Compass, ShieldCheck, Utensils } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { CityButton, WhatsAppButton } from '../components/ActionButtons';
+import {
+  BusinessBriefcaseIcon,
+  CheckVerifiedIcon,
+  CompassRouteIcon,
+  HalalDiningIcon,
+  ShieldVerifiedIcon,
+} from '../components/ModernIcons';
 import { PageHero } from '../components/PageHero';
 import { ResilientImage } from '../components/ResilientImage';
+import { Reveal } from '../components/Reveal';
 import { SeoHead } from '../components/SeoHead';
 import { useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
@@ -91,6 +99,7 @@ export function HalalBusinessPage() {
         subtitle={meta.hero_subtitle}
         image={meta.hero_image}
         imageAlt="Fine Halal culinary dinner spread with saffron rice and charcoal-grilled skewers in Yerevan"
+        imagePosition="object-[65%_center] lg:object-center"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Halal Food & Business Services', path: '/halal-food-business' },
@@ -101,10 +110,10 @@ export function HalalBusinessPage() {
 
       {/* SECTION A: HALAL FOOD SERVICES */}
       <section id="halal-food" className="py-16 sm:py-20 bg-white border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9E7823]">
-              <Utensils className="w-4 h-4" aria-hidden="true" />
+              <HalalDiningIcon className="w-4 h-4" />
               <span>Halal Food Services · Yerevan &amp; Tour Routes</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#071B3A]">
@@ -125,7 +134,7 @@ export function HalalBusinessPage() {
                 'Seamlessly paired with our private driver and VIP van schedules',
               ].map((pt) => (
                 <div key={pt} className="flex items-start gap-2.5 text-sm text-[#151515]">
-                  <CheckCircle2 className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
+                  <CheckVerifiedIcon className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
                   <span>{pt}</span>
                 </div>
               ))}
@@ -152,40 +161,40 @@ export function HalalBusinessPage() {
           </div>
 
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-2xl overflow-hidden border border-slate-200 aspect-[4/5] bg-[#071B3A]">
+            <div className="group rounded-2xl overflow-hidden border border-slate-200 aspect-[4/5] bg-[#071B3A]">
               <ResilientImage
                 src={IMAGES.halalFood}
                 alt="Warm Halal restaurant platter with saffron rice, flatbread, and grilled meats"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
-            <div className="rounded-2xl overflow-hidden border border-slate-200 aspect-[4/5] bg-[#071B3A] sm:mt-8">
+            <div className="group rounded-2xl overflow-hidden border border-slate-200 aspect-[4/5] bg-[#071B3A] sm:mt-8">
               <ResilientImage
                 src={IMAGES.halalPlatter}
                 alt="Freshly grilled Halal dishes prepared for visiting families in Yerevan"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* SECTION B: BUSINESS SETUP IN ARMENIA */}
       <section id="business-setup" className="py-16 sm:py-20 bg-[#071B3A] text-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5">
-            <div className="rounded-2xl overflow-hidden border border-[#C9A24A]/40 shadow-2xl aspect-[4/3] bg-[#041024]">
+            <div className="group rounded-2xl overflow-hidden border border-[#C9A24A]/40 shadow-2xl aspect-[4/3] bg-[#041024]">
               <ResilientImage
                 src={IMAGES.businessSetup}
                 alt="Executive handshake overlooking Yerevan skyline representing business setup in Armenia"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
           </div>
 
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A24A]">
-              <Briefcase className="w-4 h-4" aria-hidden="true" />
+              <BusinessBriefcaseIcon className="w-4 h-4" />
               <span>Start Your Business in Armenia &amp; Beyond</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold">
@@ -205,12 +214,12 @@ export function HalalBusinessPage() {
                   desc: 'Coordinated steps for LLC setup, office location tours, and local documentation.',
                 },
                 {
-                  icon: Compass,
+                  icon: CompassRouteIcon,
                   title: 'Business Consultancy',
                   desc: 'Structured local orientation, supplier meetings, and hospitality logistics.',
                 },
                 {
-                  icon: ShieldCheck,
+                  icon: ShieldVerifiedIcon,
                   title: 'Local Ground Support',
                   desc: 'EVN VIP pickups, long-term monthly cars, and bilingual Yerevan assistance.',
                 },
@@ -248,7 +257,7 @@ export function HalalBusinessPage() {
               />
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* DEDICATED HALAL FOOD & BUSINESS INQUIRY FORM */}

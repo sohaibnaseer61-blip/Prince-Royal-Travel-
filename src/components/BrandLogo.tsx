@@ -2,21 +2,61 @@ import { SITE_CONFIG } from '../catalog/siteConfig';
 
 interface BrandLogoProps {
   variant?: 'header' | 'plaque' | 'compact' | 'crest';
+  tone?: 'dark' | 'light';
   className?: string;
 }
 
-export function BrandLogo({ variant = 'header', className = '' }: BrandLogoProps) {
+/**
+ * Official Prince Royal Travel Rental LLC circular medallion logo.
+ * Clipped cleanly to the golden outer rim so corners never appear against navy or light surfaces.
+ */
+function OfficialLogoMedallion({
+  sizeClass = 'w-11 h-11',
+  ringClass = 'ring-1 ring-[#DFBA69]/85',
+}: {
+  sizeClass?: string;
+  ringClass?: string;
+}) {
+  return (
+    <span
+      className={`${sizeClass} relative inline-flex items-center justify-center rounded-full overflow-hidden bg-white shrink-0 select-none ${ringClass} shadow-[0_6px_18px_rgba(4,16,36,0.5)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]`}
+    >
+      <img
+        src={SITE_CONFIG.logoUrl}
+        alt={SITE_CONFIG.companyName}
+        loading="eager"
+        decoding="async"
+        className="w-full h-full object-cover object-center scale-[1.04]"
+      />
+    </span>
+  );
+}
+
+export function BrandLogo({
+  variant = 'header',
+  tone = 'dark',
+  className = '',
+}: BrandLogoProps) {
+  const isLight = tone === 'light';
+
   if (variant === 'crest') {
     return (
-      <div
-        className={`group relative inline-flex items-center justify-center rounded-full p-[3px] bg-gradient-to-br from-[#F7E5A8] via-[#C59B43] to-[#87641D] shadow-[0_18px_46px_-8px_rgba(197,155,67,0.55)] transition-transform duration-300 hover:scale-[1.02] ${className}`}
-      >
-        <div className="relative rounded-full bg-white p-1 overflow-hidden ring-2 ring-[#081936]/15">
-          <img
-            src={SITE_CONFIG.logoUrl}
-            alt={SITE_CONFIG.companyName}
-            className="w-20 h-20 sm:w-32 sm:h-32 rounded-full object-cover scale-[1.03]"
-          />
+      <div className={`group inline-flex flex-col items-center gap-2.5 ${className}`}>
+        <OfficialLogoMedallion
+          sizeClass="w-24 h-24 sm:w-32 sm:h-32"
+          ringClass="ring-2 ring-[#DFBA69]/90"
+        />
+        <div className="text-center leading-tight">
+          <span
+            className={`block font-display text-xl sm:text-2xl font-semibold tracking-tight ${
+              isLight ? 'text-[#071B3A]' : 'text-white'
+            }`}
+          >
+            Prince Royal <span className="italic text-[#C9A24A]">Travel</span>
+          </span>
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-[#C9A24A] mt-0.5">
+            Travel Rental LLC · Yerevan
+          </span>
         </div>
       </div>
     );
@@ -24,53 +64,65 @@ export function BrandLogo({ variant = 'header', className = '' }: BrandLogoProps
 
   if (variant === 'plaque') {
     return (
-      <div
-        className={`group relative inline-flex items-center justify-center rounded-full p-[2.5px] bg-gradient-to-br from-[#F7E5A8] via-[#C59B43] to-[#7D5E1D] shadow-[0_14px_38px_-10px_rgba(197,155,67,0.45)] hover:shadow-[0_18px_46px_-8px_rgba(223,186,105,0.6)] transition-all duration-300 ${className}`}
-      >
-        <div className="relative rounded-full bg-white p-1 overflow-hidden">
-          <img
-            src={SITE_CONFIG.logoUrl}
-            alt={SITE_CONFIG.companyName}
-            className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full object-cover scale-[1.03] transition-transform duration-300 group-hover:scale-[1.05]"
-          />
-        </div>
+      <div className={`group inline-flex items-center gap-3.5 ${className}`}>
+        <OfficialLogoMedallion
+          sizeClass="w-20 h-20 sm:w-24 sm:h-24"
+          ringClass="ring-2 ring-[#DFBA69]/90"
+        />
       </div>
     );
   }
 
   if (variant === 'compact') {
     return (
-      <div
-        className={`inline-flex items-center justify-center rounded-full p-[2px] bg-gradient-to-br from-[#F5E0A0] via-[#C59B43] to-[#8C6A20] shadow-md ${className}`}
-      >
-        <div className="rounded-full bg-white p-0.5 overflow-hidden">
-          <img
-            src={SITE_CONFIG.logoUrl}
-            alt={SITE_CONFIG.companyName}
-            className="h-14 w-14 rounded-full object-cover scale-[1.03]"
-          />
-        </div>
+      <div className={`group inline-flex items-center justify-center ${className}`}>
+        <OfficialLogoMedallion
+          sizeClass="w-16 h-16"
+          ringClass="ring-2 ring-[#DFBA69]/85"
+        />
       </div>
     );
   }
 
-  // Header Variant: Circular Gold-Framed Royal Crest + Sculpted Metallic Wordmark
+  // Header Variant: Official Circular Prince Royal Medallion + Crisp Display Wordmark
   return (
-    <div className={`group inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 ${className}`}>
-      <span className="relative inline-flex items-center justify-center w-9 h-9 sm:w-12 sm:h-12 rounded-full p-[2px] bg-gradient-to-br from-[#F7E5A8] via-[#C59B43] to-[#7A5B1A] shadow-[0_0_22px_rgba(197,155,67,0.38)] group-hover:shadow-[0_0_28px_rgba(223,186,105,0.6)] transition-all duration-300 shrink-0">
-        <span className="relative w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center ring-1 ring-inset ring-[#081936]/10">
-          <img
-            src={SITE_CONFIG.logoUrl}
-            alt=""
-            aria-hidden="true"
-            className="w-full h-full rounded-full object-cover scale-[1.05] transition-transform duration-300 group-hover:scale-[1.08]"
-          />
-        </span>
-      </span>
+    <div
+      className={`group inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 ${className}`}
+    >
+      <OfficialLogoMedallion
+        sizeClass="w-10 h-10 sm:w-12 sm:h-12"
+        ringClass="ring-[1.5px] ring-[#DFBA69]/85"
+      />
 
-      <span className="font-display text-base sm:text-[22px] font-semibold tracking-tight bg-gradient-to-r from-white via-[#F6E4B0] to-[#DFBA69] bg-clip-text text-transparent group-hover:from-[#FFF9E6] group-hover:to-[#F3D179] transition-all duration-200 whitespace-nowrap shrink-0">
-        Prince Royal
-      </span>
+      <div className="flex flex-col leading-none">
+        <span className="font-display text-[17px] sm:text-[21px] font-semibold tracking-tight whitespace-nowrap shrink-0 leading-none">
+          <span
+            className={
+              isLight
+                ? 'text-[#071B3A]'
+                : 'bg-gradient-to-r from-white via-[#FAF0D1] to-[#E6C56F] bg-clip-text text-transparent'
+            }
+          >
+            Prince Royal
+          </span>{' '}
+          <span
+            className={`italic font-medium tracking-normal ${
+              isLight
+                ? 'text-[#9E7823]'
+                : 'bg-gradient-to-r from-[#DFBA69] to-[#F7E5A8] bg-clip-text text-transparent'
+            }`}
+          >
+            Travel
+          </span>
+        </span>
+        <span
+          className={`hidden sm:block text-[9px] font-semibold uppercase tracking-[0.22em] mt-1 ${
+            isLight ? 'text-[#071B3A]/70' : 'text-[#DFBA69]/90'
+          }`}
+        >
+          Travel Rental LLC
+        </span>
+      </div>
     </div>
   );
 }

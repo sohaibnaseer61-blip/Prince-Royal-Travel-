@@ -1,7 +1,13 @@
-import { BedDouble, Compass, FileCheck2, MapPin, Mountain, Plane, Ticket } from 'lucide-react';
+import { BedDouble, FileCheck2, Mountain, Ticket } from 'lucide-react';
 import { CityButton, WhatsAppButton } from '../components/ActionButtons';
+import {
+  CommercialPlaneIcon,
+  CompassRouteIcon,
+  MapPinDuotoneIcon,
+} from '../components/ModernIcons';
 import { PageHero } from '../components/PageHero';
 import { ResilientImage } from '../components/ResilientImage';
+import { Reveal } from '../components/Reveal';
 import { SeoHead } from '../components/SeoHead';
 import { YerevanLocationMap } from '../components/YerevanLocationMap';
 import { useCurrency } from '../context/CurrencyContext';
@@ -43,6 +49,7 @@ export function ArmeniaToursPage() {
         subtitle={meta.hero_subtitle}
         image={meta.hero_image}
         imageAlt="Geghard Monastery carved into basalt cliffs in Armenia at golden sunset"
+        imagePosition="object-[62%_center] lg:object-center"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Armenia Travel & Tours', path: '/armenia-tours' },
@@ -53,10 +60,10 @@ export function ArmeniaToursPage() {
 
       {/* Tour Styles Strip */}
       <section className="py-12 bg-white border-b border-slate-200">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             {
-              icon: Compass,
+              icon: CompassRouteIcon,
               title: 'Yerevan City Tours',
               desc: 'Cascade Complex, Republic Square, Mother Armenia overlook, and cultural avenues.',
             },
@@ -66,12 +73,12 @@ export function ArmeniaToursPage() {
               desc: 'Lake Sevan turquoise shores, Dilijan emerald forests, and Tsaghkadzor ropeways.',
             },
             {
-              icon: MapPin,
+              icon: MapPinDuotoneIcon,
               title: 'Cultural & UNESCO Landmarks',
               desc: 'Garni Temple, rock-hewn Geghard Monastery, Khor Virap, and Tatev Monastery.',
             },
             {
-              icon: Plane,
+              icon: CommercialPlaneIcon,
               title: 'Private Driver & Airport EVN',
               desc: 'Flexible private sightseeing with 24/7 Zvartnots Airport arrival & hotel drop-off.',
             },
@@ -92,7 +99,7 @@ export function ArmeniaToursPage() {
               </div>
             );
           })}
-        </div>
+        </Reveal>
       </section>
 
       {/* All 7 Key Armenia Destinations Grid */}
@@ -175,7 +182,7 @@ export function ArmeniaToursPage() {
 
       {/* Consolidated Travel Concierge Desk: Airport EVN, Hotels, Flights, Visa Assistance */}
       <section className="py-16 sm:py-20 bg-[#071B3A] text-white">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A24A]">
               Complete Arrival &amp; Concierge Support
@@ -188,7 +195,7 @@ export function ArmeniaToursPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               {
-                icon: Plane,
+                icon: CommercialPlaneIcon,
                 title: 'Zvartnots Airport (EVN) Transfers',
                 detail:
                   '24/7 private pickup & drop-off at EVN and Shirak Airport with live flight tracking and meet-and-greet signage.',
@@ -245,7 +252,7 @@ export function ArmeniaToursPage() {
               );
             })}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Interactive Yerevan & Landmarks Google Map */}

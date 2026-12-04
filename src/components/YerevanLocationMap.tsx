@@ -7,10 +7,11 @@ import {
   Pin,
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps';
-import { Compass, MapPin, Navigation, PhoneCall } from 'lucide-react';
+import { Navigation } from 'lucide-react';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { CityButton, WhatsAppButton } from './ActionButtons';
+import { CompassRouteIcon, MapPinDuotoneIcon, PhoneDuotoneIcon } from './ModernIcons';
 
 export interface MapHubSpot {
   id: string;
@@ -156,7 +157,7 @@ export function YerevanLocationMap({ compact = false }: { compact?: boolean }) {
       <div className="bg-[#071B3A] text-white px-5 py-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#C9A24A]/30">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9A24A] flex items-center gap-1.5">
-            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+            <CompassRouteIcon className="w-4 h-4" />
             <span>Interactive Location &amp; Route Map</span>
           </p>
           <h3 className="font-display text-xl sm:text-2xl font-semibold text-white mt-0.5">
@@ -252,7 +253,7 @@ export function YerevanLocationMap({ compact = false }: { compact?: boolean }) {
           </APIProvider>
         ) : (
           <div className="w-full h-full bg-[#071B3A] text-white flex flex-col items-center justify-center p-6 text-center">
-            <MapPin className="w-10 h-10 text-[#C9A24A] mb-3" />
+            <MapPinDuotoneIcon className="w-10 h-10 text-[#C9A24A] mb-3" />
             <p className="font-display text-xl font-semibold">Yerevan, Armenia</p>
             <p className="text-sm text-white/75 mt-1 max-w-md">
               Dispatching across Zvartnots Airport (EVN), central Yerevan, Lake Sevan, Garni, Geghard, Dilijan, Tsaghkadzor, and Tatev.
@@ -297,7 +298,7 @@ export function YerevanLocationMap({ compact = false }: { compact?: boolean }) {
             href={phoneHref}
             className="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg border border-slate-300 text-xs font-mono-num font-semibold text-[#071B3A] hover:border-[#C9A24A] transition-colors"
           >
-            <PhoneCall className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+            <PhoneDuotoneIcon className="w-4 h-4 text-[#C9A24A]" />
             <span>{settings.phone_display}</span>
           </a>
         </div>

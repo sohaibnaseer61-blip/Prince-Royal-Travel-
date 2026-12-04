@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
-import { Calendar, Car, Clock, Coins, MapPin, Users } from 'lucide-react';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { CityButton } from './ActionButtons';
+import {
+  CalendarModernIcon,
+  ClockModernIcon,
+  CoinsModernIcon,
+  LuxuryCarIcon,
+  MapPinDuotoneIcon,
+  PassengersModernIcon,
+} from './ModernIcons';
 
 const PICKUP_LOCATIONS = [
   'Zvartnots International Airport (EVN)',
@@ -112,7 +119,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
             htmlFor="qb-pickup"
             className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
           >
-            <MapPin className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+            <MapPinDuotoneIcon className="w-4 h-4 text-[#9E7823]" />
             <span>Pickup Location</span>
           </label>
           <select
@@ -134,7 +141,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
             htmlFor="qb-destination"
             className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
           >
-            <MapPin className="w-3.5 h-3.5 text-[#071B3A]" aria-hidden="true" />
+            <MapPinDuotoneIcon className="w-4 h-4 text-[#071B3A]" />
             <span>Drop-Off / Tour Route</span>
           </label>
           <select
@@ -157,7 +164,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
               htmlFor="qb-pickup-date"
               className="text-xs font-semibold text-slate-700 flex items-center gap-1"
             >
-              <Calendar className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+              <CalendarModernIcon className="w-4 h-4 text-[#9E7823]" />
               <span>Pickup Date</span>
             </label>
             <input
@@ -175,7 +182,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
               htmlFor="qb-pickup-time"
               className="text-xs font-semibold text-slate-700 flex items-center gap-1"
             >
-              <Clock className="w-3.5 h-3.5 text-[#071B3A]" aria-hidden="true" />
+              <ClockModernIcon className="w-4 h-4 text-[#071B3A]" />
               <span>Time</span>
             </label>
             <input
@@ -193,7 +200,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
             htmlFor="qb-return-date"
             className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
           >
-            <Calendar className="w-3.5 h-3.5 text-[#071B3A]" aria-hidden="true" />
+            <CalendarModernIcon className="w-4 h-4 text-[#071B3A]" />
             <span>Return Date</span>
           </label>
           <input
@@ -211,7 +218,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
             htmlFor="qb-vehicle"
             className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
           >
-            <Car className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+            <LuxuryCarIcon className="w-4 h-4 text-[#9E7823]" />
             <span>Vehicle Class</span>
           </label>
           <select
@@ -233,7 +240,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
             htmlFor="qb-passengers"
             className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
           >
-            <Users className="w-3.5 h-3.5 text-[#071B3A]" aria-hidden="true" />
+            <PassengersModernIcon className="w-4 h-4 text-[#071B3A]" />
             <span>Passengers</span>
           </label>
           <select
@@ -255,7 +262,7 @@ export function QuickBookingForm({ compact = false }: { compact?: boolean }) {
             htmlFor="qb-currency"
             className="text-xs font-semibold text-slate-700 flex items-center gap-1.5"
           >
-            <Coins className="w-3.5 h-3.5 text-[#C9A24A]" aria-hidden="true" />
+            <CoinsModernIcon className="w-4 h-4 text-[#9E7823]" />
             <span>Quote Currency</span>
           </label>
           <select

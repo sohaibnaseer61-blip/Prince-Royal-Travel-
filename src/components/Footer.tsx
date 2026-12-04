@@ -1,10 +1,16 @@
-import { Globe, Mail, MapPin, PhoneCall, ShieldCheck } from 'lucide-react';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { IMAGES, MAIN_NAVIGATION, SITE_CONFIG } from '../catalog/siteConfig';
 import { CallNowButton, WhatsAppButton } from './ActionButtons';
 import { BrandLogo } from './BrandLogo';
+import {
+  GlobeCurrencyIcon,
+  MailDuotoneIcon,
+  MapPinDuotoneIcon,
+  PhoneDuotoneIcon,
+  ShieldVerifiedIcon,
+} from './ModernIcons';
 import { ResilientImage } from './ResilientImage';
 import { SocialBrandIcon } from './SocialBrandIcons';
 
@@ -20,21 +26,20 @@ export function Footer() {
 
   return (
     <footer className="relative overflow-hidden bg-[#071B3A] text-white border-t border-[#C9A24A]/40">
-      {/* Scenic Background Image & Dark Navy Contrast Scrim */}
+      {/* Scenic Background Image & Balanced Contrast Scrim */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <ResilientImage
           src={IMAGES.footerBackdrop}
           alt=""
-          className="w-full h-full object-cover object-center opacity-50"
+          className="w-full h-full object-cover object-center opacity-100 brightness-[1.04] contrast-[1.05] saturate-[1.05]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#071B3A]/85 via-[#071B3A]/72 to-[#041024]/92" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#071B3A]/80 via-[#071B3A]/45 to-[#071B3A]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#071B3A]/64 via-[#071B3A]/48 to-[#041024]/72" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A24A]/70 to-transparent" />
       </div>
 
       <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-white/15">
-          {/* Column 1: Official Brand & Contact */}
+          {/* Column 1: Official Circular Prince Royal Brand Logo & Contact */}
           <div className="lg:col-span-5 space-y-5">
             <a
               href="/"
@@ -60,7 +65,9 @@ export function Footer() {
 
             <div className="space-y-2.5 text-sm text-white/90">
               <div className="flex items-center gap-2.5">
-                <PhoneCall className="w-4 h-4 text-[#DFBA69] shrink-0" aria-hidden="true" />
+                <span className="w-7 h-7 rounded-lg bg-[#071B3A]/75 border border-[#C9A24A]/35 text-[#DFBA69] flex items-center justify-center shrink-0">
+                  <PhoneDuotoneIcon className="w-4 h-4" />
+                </span>
                 <a
                   href={phoneHref}
                   className="font-mono-num font-semibold text-white hover:text-[#DFBA69] transition-colors"
@@ -69,13 +76,17 @@ export function Footer() {
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#DFBA69] shrink-0" aria-hidden="true" />
+                <span className="w-7 h-7 rounded-lg bg-[#071B3A]/75 border border-[#C9A24A]/35 text-[#DFBA69] flex items-center justify-center shrink-0">
+                  <MailDuotoneIcon className="w-4 h-4" />
+                </span>
                 <a href={emailHref} className="text-white/90 hover:text-[#DFBA69] transition-colors">
                   {settings.email}
                 </a>
               </div>
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#DFBA69] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-lg bg-[#071B3A]/75 border border-[#C9A24A]/35 text-[#DFBA69] flex items-center justify-center shrink-0">
+                  <MapPinDuotoneIcon className="w-4 h-4" />
+                </span>
                 <span className="text-white/85">
                   {settings.location} · {settings.hours}
                 </span>
@@ -109,7 +120,7 @@ export function Footer() {
 
             <div className="pt-4 border-t border-white/15 space-y-2">
               <p className="text-xs text-white/75 flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#DFBA69]" aria-hidden="true" />
+                <GlobeCurrencyIcon className="w-4 h-4 text-[#DFBA69]" />
                 <span>Currency Preferences</span>
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -121,7 +132,7 @@ export function Footer() {
                     className={`px-2.5 py-1 rounded text-xs font-mono-num font-semibold cursor-pointer border transition-colors ${
                       currency === c.code
                         ? 'bg-[#C9A24A] text-[#071B3A] border-[#C9A24A]'
-                        : 'bg-[#071B3A]/60 backdrop-blur-sm text-white/85 border-white/20 hover:border-[#C9A24A]/60'
+                        : 'bg-[#071B3A]/72 text-white/90 border-white/25 hover:border-[#C9A24A]/60'
                     }`}
                   >
                     {c.code}
@@ -131,16 +142,8 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Column 3: Official Banner Preview, Socials & International Desk */}
+          {/* Column 3: Socials & International Desk */}
           <div className="lg:col-span-4 space-y-5">
-            <div className="rounded-xl overflow-hidden border border-[#C9A24A]/45 bg-[#041024]/80 shadow-lg">
-              <img
-                src={SITE_CONFIG.bannerUrl}
-                alt="Prince Royal Travel Rental LLC official horizontal branding banner"
-                className="w-full h-28 object-cover object-center"
-              />
-            </div>
-
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#DFBA69] mb-2.5">
                 Official Channels
@@ -152,17 +155,17 @@ export function Footer() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#071B3A]/60 backdrop-blur-sm border border-white/15 hover:border-[#C9A24A] hover:text-[#DFBA69] transition-colors"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#071B3A]/75 border border-white/20 hover:border-[#C9A24A] hover:text-[#DFBA69] transition-colors"
                   >
-                    <SocialBrandIcon id={social.id} className="w-4 h-4 text-[#DFBA69]" />
+                    <SocialBrandIcon id={social.id} variant="brand" className="w-4 h-4 shrink-0" />
                     <span>{social.label}</span>
                   </a>
                 ))}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#071B3A]/65 backdrop-blur-sm border border-white/15 flex items-start gap-2.5 text-xs text-white/85">
-              <ShieldCheck className="w-4 h-4 text-[#DFBA69] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-3.5 rounded-xl bg-[#071B3A]/75 border border-white/20 flex items-start gap-2.5 text-xs text-white/90">
+              <ShieldVerifiedIcon className="w-5 h-5 text-[#DFBA69] shrink-0 mt-0.5" />
               <span>
                 Transparent quote-first settlements in USD, AMD, EUR, or GBP · Pay on arrival in
                 Yerevan, bank invoice, or payment link on request.

@@ -100,7 +100,7 @@ export const ARMENIA_DESTINATIONS: ArmeniaDestination[] = [
       'Easy 4x4 SUV access direct from Yerevan or EVN',
     ],
     image: IMAGES.tsaghkadzorAlpine,
-    imageAlt: 'Tsaghkadzor alpine resort chairlift overlooking snow-dusted mountains in Armenia',
+    imageAlt: 'Boutique alpine mountain resort chalet overlooking snow-dusted Caucasus peaks in Tsaghkadzor, Armenia',
   },
   {
     id: 'tatev-monastery',

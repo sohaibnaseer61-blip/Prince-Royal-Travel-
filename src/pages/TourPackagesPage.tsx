@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { CheckCircle2, Coins, CreditCard, MapPin } from 'lucide-react';
 import { CityButton, WhatsAppButton } from '../components/ActionButtons';
+import {
+  CheckVerifiedIcon,
+  CoinsModernIcon,
+  CreditCardModernIcon,
+  MapPinDuotoneIcon,
+} from '../components/ModernIcons';
 import { PageHero } from '../components/PageHero';
 import { ResilientImage } from '../components/ResilientImage';
+import { Reveal } from '../components/Reveal';
 import { SeoHead } from '../components/SeoHead';
 import { SUPPORTED_CURRENCIES, SupportedCurrency, useCurrency } from '../context/CurrencyContext';
 import { useRouter } from '../context/RouterContext';
@@ -57,7 +63,8 @@ export function TourPackagesPage() {
         title={meta.hero_title}
         subtitle={meta.hero_subtitle}
         image={meta.hero_image}
-        imageAlt="Tsaghkadzor mountain resort cableway overlooking Caucasus peaks in Armenia"
+        imageAlt="Boutique timber-and-stone alpine mountain hotel overlooking snow-dusted peaks in Tsaghkadzor, Armenia"
+        imagePosition="object-[60%_38%] lg:object-[center_40%]"
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Armenia Tour Packages', path: '/armenia-tour-packages' },
@@ -88,7 +95,7 @@ export function TourPackagesPage() {
             </div>
 
             <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200 self-start">
-              <Coins className="w-3.5 h-3.5 text-[#9E7823] ml-2" aria-hidden="true" />
+              <CoinsModernIcon className="w-4 h-4 text-[#9E7823] ml-2" />
               {SUPPORTED_CURRENCIES.map((c) => (
                 <button
                   key={c.code}
@@ -111,14 +118,14 @@ export function TourPackagesPage() {
             {visiblePackages.map((pkg) => (
               <article
                 key={pkg.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#C9A24A] transition-all flex flex-col justify-between"
+                className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-[#C9A24A] transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="aspect-[16/9] bg-[#071B3A] overflow-hidden relative">
                     <ResilientImage
                       src={pkg.image}
                       alt={pkg.imageAlt}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
 
@@ -150,7 +157,7 @@ export function TourPackagesPage() {
                     </h2>
 
                     <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#C9A24A] shrink-0" aria-hidden="true" />
+                      <MapPinDuotoneIcon className="w-4 h-4 text-[#9E7823] shrink-0" />
                       <span>{pkg.routeSummary}</span>
                     </p>
 
@@ -159,7 +166,7 @@ export function TourPackagesPage() {
                     <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 pt-1">
                       {pkg.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
+                          <CheckVerifiedIcon className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -192,10 +199,10 @@ export function TourPackagesPage() {
           </div>
 
           {/* Transparent Booking & Currency Settlement Note */}
-          <div className="rounded-2xl bg-[#071B3A] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[#C9A24A]/35">
+          <Reveal className="rounded-2xl bg-[#071B3A] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-[#C9A24A]/35">
             <div className="space-y-2 max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A24A] flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4" aria-hidden="true" />
+                <CreditCardModernIcon className="w-4 h-4" />
                 <span>Custom Package Pricing &amp; International Settlement</span>
               </p>
               <h3 className="font-display text-2xl font-semibold">
@@ -218,7 +225,7 @@ export function TourPackagesPage() {
             >
               Start Custom Quote
             </CityButton>
-          </div>
+          </Reveal>
         </div>
       </section>
     </>
