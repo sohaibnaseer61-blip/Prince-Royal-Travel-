@@ -87,15 +87,15 @@ export function BrandLogo({
   // Header Variant: Official Circular Prince Royal Medallion + Crisp Display Wordmark
   return (
     <div
-      className={`group inline-flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 ${className}`}
+      className={`group inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 ${className}`}
     >
       <OfficialLogoMedallion
-        sizeClass="w-10 h-10 sm:w-12 sm:h-12"
+        sizeClass="w-10 h-10 xl:w-11 xl:h-11"
         ringClass="ring-[1.5px] ring-[#DFBA69]/85"
       />
 
       <div className="flex flex-col leading-none">
-        <span className="font-display text-[17px] sm:text-[21px] font-semibold tracking-tight whitespace-nowrap shrink-0 leading-none">
+        <span className="font-display text-[17px] xl:text-[20px] font-semibold tracking-tight whitespace-nowrap shrink-0 leading-none">
           <span
             className={
               isLight
