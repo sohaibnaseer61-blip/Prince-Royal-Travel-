@@ -115,10 +115,10 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Column 2: The 5 Official Pages */}
+          {/* Column 2: Official Navigation Pages */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#DFBA69]">
-              Explore Our 5 Main Pages
+              Explore Our Pages
             </h3>
             <ul className="space-y-2.5 text-sm text-white/90">
               {MAIN_NAVIGATION.map((item) => (

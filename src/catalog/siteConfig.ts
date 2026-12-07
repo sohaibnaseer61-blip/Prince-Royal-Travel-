@@ -39,6 +39,7 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
 
 export const MAIN_NAVIGATION = [
   { label: 'Home', path: '/' },
+  { label: 'About Us', path: '/about-us' },
   { label: 'Rental Car Services', path: '/car-rental' },
   { label: 'Armenia Travel & Tours', path: '/armenia-tours' },
   { label: 'Armenia Tour Packages', path: '/armenia-tour-packages' },
@@ -94,4 +95,5 @@ export const IMAGES = {
   halalFood: '/src/assets/images/halal_dining_luxury_1796114943166.jpg',
   halalPlatter: '/src/assets/images/halal_food_armenia_1795949941831.jpg',
   businessSetup: '/src/assets/images/business_setup_armenia_1795949279892.jpg',
+  founderCeo: '/assets/aistudio/82533c70-e3d5-4879-ac72-49bf107feaeb_2fa748a4.png',
 };

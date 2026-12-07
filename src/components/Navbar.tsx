@@ -20,10 +20,12 @@ import {
   HomeNavIcon,
   LuggageTourIcon,
   LuxuryCarIcon,
+  ShieldVerifiedIcon,
 } from './ModernIcons';
 
 const NAV_ICONS: Record<string, typeof HomeNavIcon> = {
   '/': HomeNavIcon,
+  '/about-us': ShieldVerifiedIcon,
   '/car-rental': LuxuryCarIcon,
   '/armenia-tours': CompassRouteIcon,
   '/armenia-tour-packages': LuggageTourIcon,
@@ -242,7 +244,7 @@ export function Navbar() {
         {/* Center Navigation: Royal Navy Blue Links with Subtle Gold Hover & Generous Spacing */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center justify-center gap-5 2xl:gap-7 text-[13.5px] 2xl:text-[14px] font-semibold text-[#071B3A] min-w-0"
+          className="hidden xl:flex items-center justify-center gap-3.5 xl:gap-4 2xl:gap-6 text-[12.5px] xl:text-[13px] 2xl:text-[14px] font-semibold text-[#071B3A] min-w-0"
         >
           {MAIN_NAVIGATION.map((item) => {
             const isActive =

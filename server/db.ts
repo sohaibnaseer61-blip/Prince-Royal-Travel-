@@ -340,7 +340,7 @@ db.prepare("UPDATE fleet_listings SET image_url = '/src/assets/images/airport_vi
 db.prepare("UPDATE fleet_listings SET image_url = '/src/assets/images/fleet_comfort_sedan_1796114941911.jpg' WHERE id = 'comfort-cars' AND image_url = '/src/assets/images/fleet_luxury_sedan_1795639434586.jpg'").run();
 db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dining_luxury_1796114943166.jpg' WHERE slug = 'halal-food' AND image_url = '/src/assets/images/halal_food_armenia_1795949941831.jpg'").run();
 
-// Align website pages strictly to the 5 core pages architecture
+// Align website pages to the core pages architecture (including About Us)
 {
   const now = new Date().toISOString();
   const insertPage = db.prepare(`
@@ -348,7 +348,7 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
       slug, name, hero_title, hero_subtitle, hero_image, seo_title, meta_description, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  const fivePages: Array<[string, string, string, string, string, string, string]> = [
+  const corePages: Array<[string, string, string, string, string, string, string]> = [
     [
       '/',
       '1. Home',
@@ -359,8 +359,17 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
       'Official website of Prince Royal Travel Rental LLC in Yerevan, Armenia. Reserve luxury & economy rental cars, Zvartnots Airport (EVN) transfers, Armenia tour packages, Halal dining coordination, and business setup support.',
     ],
     [
+      '/about-us',
+      '2. About Us',
+      'About Prince Royal Travel',
+      'Your direct Yerevan travel, car rental, private tour, Halal dining, and Armenia business support partner—built around reliability, clear pricing, and personal hospitality.',
+      '/src/assets/images/dest_yerevan_cascade_1795639432939.jpg',
+      'About Us | Prince Royal Travel Rental LLC — Yerevan, Armenia',
+      'Meet Prince Royal Travel Rental LLC in Yerevan, Armenia. Direct luxury & economy car rentals, 24/7 EVN airport transfers, private Armenia tours, Halal dining coordination, and business setup support.',
+    ],
+    [
       '/car-rental',
-      '2. Rental Car Services',
+      '3. Rental Car Services',
       'Rental Car Services in Armenia',
       'Economy cars, comfort sedans, 4x4 SUVs, luxury flagship vehicles, VIP vans, self-drive & private chauffeur hire with direct delivery to Zvartnots Airport (EVN) and Yerevan hotels.',
       '/src/assets/images/luxury_touring_car_yerevan_1796420255204.jpg',
@@ -369,7 +378,7 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
     ],
     [
       '/armenia-tours',
-      '3. Armenia Travel & Tours',
+      '4. Armenia Travel & Tours',
       'Armenia Travel & Tours',
       'Private Yerevan city tours, mountain & nature excursions, cultural monastery routes, airport transfers, hotel & flight bookings, and visa guidance across Armenia.',
       '/src/assets/images/dest_geghard_monastery_1796114940909.jpg',
@@ -378,7 +387,7 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
     ],
     [
       '/armenia-tour-packages',
-      '4. Armenia Tour Packages',
+      '5. Armenia Tour Packages',
       'Armenia Tour Packages',
       'Holiday, family, couple, honeymoon, weekend, and custom multi-day Armenia tour packages plus coordinated worldwide travel itineraries tailored from Yerevan.',
       '/src/assets/images/armenia_alpine_hotel_vista_1796420255978.jpg',
@@ -387,7 +396,7 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
     ],
     [
       '/halal-food-business',
-      '5. Halal Food & Business Services',
+      '6. Halal Food & Business Services',
       'Halal Food & Business Services in Armenia',
       'Trusted Halal dining coordination across Yerevan & sightseeing routes paired with Armenia business setup, company formation consultancy, and local executive support.',
       '/src/assets/images/halal_dining_luxury_1796114943166.jpg',
@@ -396,12 +405,12 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
     ],
   ];
 
-  // Clean up superseded pre-redesign page rows so CMS Pages reflects strictly the 5 pages
+  // Clean up superseded pre-redesign page rows while keeping all core pages including About Us
   db.prepare(
-    "DELETE FROM site_pages WHERE slug NOT IN ('/', '/car-rental', '/armenia-tours', '/armenia-tour-packages', '/halal-food-business')"
+    "DELETE FROM site_pages WHERE slug NOT IN ('/', '/about-us', '/car-rental', '/armenia-tours', '/armenia-tour-packages', '/halal-food-business')"
   ).run();
 
-  for (const row of fivePages) {
+  for (const row of corePages) {
     insertPage.run(...row, now);
   }
 }

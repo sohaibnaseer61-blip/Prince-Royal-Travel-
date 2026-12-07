@@ -12,6 +12,7 @@ import { Navbar } from './components/Navbar';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { SiteContentProvider } from './context/SiteContentContext';
+import { AboutUsPage } from './pages/AboutUsPage';
 import { ArmeniaToursPage } from './pages/ArmeniaToursPage';
 import { HalalBusinessPage } from './pages/HalalBusinessPage';
 import { HomePage } from './pages/HomePage';
@@ -33,9 +34,11 @@ function AppShell() {
     return <AdminDashboardPage />;
   }
 
-  // Exact 5 Main Public Pages with graceful mapping from any legacy URLs
+  // Core Public Pages with graceful mapping from any legacy URLs
   let page = <HomePage />;
-  if (
+  if (currentPath === '/about-us' || currentPath === '/about') {
+    page = <AboutUsPage />;
+  } else if (
     currentPath === '/car-rental' ||
     currentPath === '/luxury-car-rental' ||
     currentPath === '/services/car-rental' ||
