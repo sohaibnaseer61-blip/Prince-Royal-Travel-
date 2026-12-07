@@ -207,7 +207,7 @@ export function Navbar() {
   }, [searchIndex, searchQuery]);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] border-b border-slate-200/90 shadow-[0_4px_20px_rgba(7,27,58,0.06)] text-[#071B3A]">
+    <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] shadow-[0_2px_12px_rgba(7,27,58,0.05)] text-[#071B3A]">
       <div className="max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 h-[66px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Left Zone: Original Prince Royal Travel Logo & Wordmark */}
         <a
@@ -255,17 +255,11 @@ export function Navbar() {
                   e.preventDefault();
                   goTo(item.path);
                 }}
-                className={`group relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#C9A24A] ${
+                className={`py-2 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#C9A24A] ${
                   isActive ? 'text-[#9E7823]' : 'text-[#071B3A]'
                 }`}
               >
                 <span>{item.label}</span>
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#C9A24A] origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                  }`}
-                />
               </a>
             );
           })}

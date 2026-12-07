@@ -44,22 +44,20 @@
 
 @keyframes heroKenBurns {
   0% {
-    transform: scale(1) translate3d(0, 0, 0);
+    transform: scale(1.01) translate3d(0.6%, 0.2%, 0);
   }
   50% {
-    transform: scale(1.006) translate3d(0, 0, 0);
+    transform: scale(1.045) translate3d(-0.6%, -0.2%, 0);
   }
   100% {
-    transform: scale(1.012) translate3d(0, 0, 0);
+    transform: scale(1.06) translate3d(-1.4%, 0.1%, 0);
   }
 }
 
-@media (min-width: 640px) {
-  .animate-hero-kenburns {
-    animation: heroKenBurns 26s ease-in-out infinite alternate;
-    transform-origin: 65% 60%;
-    will-change: transform;
-  }
+.animate-hero-kenburns {
+  animation: heroKenBurns 14s ease-in-out infinite alternate;
+  transform-origin: 70% 58%;
+  will-change: transform;
 }
 
 @keyframes whatsappFloat {
