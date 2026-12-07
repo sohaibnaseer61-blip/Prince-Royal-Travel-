@@ -209,8 +209,8 @@ export function Navbar() {
   }, [searchIndex, searchQuery]);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] shadow-[0_2px_12px_rgba(7,27,58,0.05)] text-[#071B3A]">
-      <div className="max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 h-[66px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+    <header className="sticky top-0 z-[45] w-full bg-[#FFFFFF] shadow-[0_2px_14px_rgba(7,27,58,0.06)] text-[#071B3A]">
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-5 lg:px-6 xl:px-7 h-[68px] sm:h-[76px] flex items-center justify-between gap-3 sm:gap-4 xl:gap-5">
         {/* Left Zone: Original Prince Royal Travel Logo & Wordmark */}
         <a
           href="/"
@@ -219,9 +219,9 @@ export function Navbar() {
             goTo('/');
           }}
           aria-label={settings.company_name}
-          className="group inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] rounded-xl"
+          className="group inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] rounded-xl"
         >
-          <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white ring-1 ring-[#C9A24A]/70 shadow-sm flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 2xl:w-11 2xl:h-11 rounded-full bg-white ring-1 ring-[#C9A24A]/70 shadow-sm flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-[1.03]">
             <img
               src={SITE_CONFIG.logoUrl}
               alt={settings.company_name}
@@ -231,20 +231,20 @@ export function Navbar() {
             />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-display text-[14px] sm:text-[18px] xl:text-[20px] font-semibold tracking-tight whitespace-nowrap shrink-0">
+            <span className="font-display text-[14.5px] sm:text-[17px] xl:text-[17px] 2xl:text-[19px] font-semibold tracking-tight whitespace-nowrap shrink-0">
               <span className="text-[#071B3A]">Prince Royal</span>{' '}
-              <span className="italic font-medium text-[#9E7823]">Travel</span>
+              <span className="italic font-medium text-[#C9A24A]">Travel</span>
             </span>
-            <span className="hidden sm:block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9E7823] mt-0.5">
+            <span className="hidden sm:block text-[8.5px] 2xl:text-[9px] font-semibold uppercase tracking-[0.2em] text-[#071B3A]/75 mt-0.5">
               Travel Rental LLC
             </span>
           </span>
         </a>
 
-        {/* Center Navigation: Royal Navy Blue Links with Subtle Gold Hover & Generous Spacing */}
+        {/* Center Navigation: Royal Navy Blue Links with Subtle Gold Hover & Guaranteed Clearance */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center justify-center gap-3.5 xl:gap-4 2xl:gap-6 text-[12.5px] xl:text-[13px] 2xl:text-[14px] font-semibold text-[#071B3A] min-w-0"
+          className="hidden xl:flex items-center justify-center flex-1 min-w-0 gap-3.5 2xl:gap-6 text-[12px] 2xl:text-[13.5px] font-sans font-semibold tracking-[-0.01em] text-[#071B3A]"
         >
           {MAIN_NAVIGATION.map((item) => {
             const isActive =
@@ -257,8 +257,8 @@ export function Navbar() {
                   e.preventDefault();
                   goTo(item.path);
                 }}
-                className={`py-2 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#C9A24A] ${
-                  isActive ? 'text-[#9E7823]' : 'text-[#071B3A]'
+                className={`py-2 whitespace-nowrap shrink-0 transition-colors duration-200 text-[#071B3A] hover:text-[#C9A24A] ${
+                  isActive ? 'font-bold' : ''
                 }`}
               >
                 <span>{item.label}</span>
@@ -268,7 +268,7 @@ export function Navbar() {
         </nav>
 
         {/* Right Controls: Search, Currency Selector, Gold Book Your Trip Button, Responsive Menu Trigger */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Search Button */}
           <button
             type="button"
@@ -279,10 +279,10 @@ export function Navbar() {
             }}
             aria-label={searchOpen ? 'Close site search' : 'Search services, fleet & destinations'}
             aria-expanded={searchOpen}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg border flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg border inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] ${
               searchOpen
                 ? 'bg-[#071B3A] border-[#071B3A] text-white'
-                : 'bg-[#F5F6F8] border-slate-200 text-[#071B3A] hover:border-[#C9A24A] hover:text-[#9E7823]'
+                : 'bg-[#F5F6F8] border-slate-200 text-[#071B3A] hover:border-[#C9A24A] hover:text-[#C9A24A]'
             }`}
           >
             {searchOpen ? <X className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" /> : <Search className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />}
@@ -298,7 +298,7 @@ export function Navbar() {
               }}
               aria-label={`Currency & Region: ${activeConfig.code} (${activeConfig.label})`}
               aria-expanded={currencyMenuOpen}
-              className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-lg bg-[#F5F6F8] border border-slate-200 hover:border-[#C9A24A] text-[#071B3A] inline-flex items-center gap-1.5 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
+              className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-lg bg-[#F5F6F8] border border-slate-200 hover:border-[#C9A24A] text-[#071B3A] hover:text-[#C9A24A] inline-flex items-center gap-1.5 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
             >
               <RegionFlagIcon code={activeConfig.flag} />
               <span className="hidden sm:inline font-mono-num text-xs font-semibold text-[#071B3A]">
@@ -363,7 +363,7 @@ export function Navbar() {
                 setCurrencyMenuOpen(false);
                 openBookingModal({ preferredCurrency: currency });
               }}
-              className="h-10 min-h-[40px] px-4 rounded-lg bg-[#C9A24A] hover:bg-[#DFBA69] text-[#071B3A] text-xs xl:text-[13px] font-semibold shadow-sm"
+              className="h-9 sm:h-10 min-h-[36px] sm:min-h-[40px] px-3.5 2xl:px-4 rounded-lg bg-[#C9A24A] hover:bg-[#DFBA69] text-[#071B3A] text-xs 2xl:text-[13px] font-semibold shadow-sm"
             >
               Book Your Trip
             </CityButton>
@@ -379,7 +379,7 @@ export function Navbar() {
             }}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="xl:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#F5F6F8] border border-slate-200 hover:border-[#C9A24A] text-[#071B3A] inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
+            className="xl:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#F5F6F8] border border-slate-200 hover:border-[#C9A24A] text-[#071B3A] hover:text-[#C9A24A] inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
           >
             {mobileOpen ? <X className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" /> : <Menu className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />}
           </button>
