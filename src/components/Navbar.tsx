@@ -33,7 +33,7 @@ const NAV_ICONS: Record<string, typeof HomeNavIcon> = {
 function RegionFlagIcon({ code }: { code: string }) {
   if (code === 'UK') {
     return (
-      <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 shadow-xs" aria-hidden="true">
+      <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10" aria-hidden="true">
         <rect width="28" height="20" fill="#012169" />
         <path d="M0 0L28 20M28 0L0 20" stroke="#FFFFFF" strokeWidth="3.6" />
         <path d="M0 0L28 20M28 0L0 20" stroke="#C8102E" strokeWidth="1.8" />
@@ -44,7 +44,7 @@ function RegionFlagIcon({ code }: { code: string }) {
   }
   if (code === 'AM') {
     return (
-      <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 shadow-xs" aria-hidden="true">
+      <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10" aria-hidden="true">
         <rect width="28" height="6.7" y="0" fill="#D90012" />
         <rect width="28" height="6.7" y="6.65" fill="#0033A0" />
         <rect width="28" height="6.7" y="13.3" fill="#F2A800" />
@@ -53,14 +53,14 @@ function RegionFlagIcon({ code }: { code: string }) {
   }
   if (code === 'EU') {
     return (
-      <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 shadow-xs" aria-hidden="true">
+      <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10" aria-hidden="true">
         <rect width="28" height="20" fill="#003399" />
         <circle cx="14" cy="10" r="5.2" fill="none" stroke="#FFCC00" strokeWidth="1.4" strokeDasharray="1.3 1.7" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 shadow-xs" aria-hidden="true">
+    <svg viewBox="0 0 28 20" className="w-5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10" aria-hidden="true">
       <rect width="28" height="20" fill="#FFFFFF" />
       <rect width="28" height="2.8" y="0" fill="#B22234" />
       <rect width="28" height="2.8" y="5.7" fill="#B22234" />
@@ -207,10 +207,9 @@ export function Navbar() {
   }, [searchIndex, searchQuery]);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-gradient-to-b from-[#03241D]/95 via-[#03241D]/78 to-transparent px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-3 pb-2 pointer-events-none">
-      {/* Floating Deep Forest-Green Rounded Glass Header Container */}
-      <div className="pointer-events-auto max-w-[1380px] mx-auto rounded-2xl sm:rounded-[20px] bg-[#063D32]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_32px_rgba(3,28,22,0.42),inset_0_1px_0_rgba(255,255,255,0.12)] px-2.5 sm:px-4 lg:px-5 h-[60px] sm:h-[68px] flex items-center justify-between gap-2 lg:gap-4 text-white transition-all duration-200">
-        {/* Far Left: Original Website Logo Inside Rounded White Logo Container */}
+    <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] border-b border-slate-200/90 shadow-[0_4px_20px_rgba(7,27,58,0.06)] text-[#071B3A]">
+      <div className="max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 h-[66px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+        {/* Left Zone: Original Prince Royal Travel Logo & Wordmark */}
         <a
           href="/"
           onClick={(e) => {
@@ -218,32 +217,32 @@ export function Navbar() {
             goTo('/');
           }}
           aria-label={settings.company_name}
-          className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBA69] rounded-xl"
+          className="group inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] rounded-xl"
         >
-          <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white p-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.22)] ring-1 ring-white/50 flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white ring-1 ring-[#C9A24A]/70 shadow-sm flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-[1.03]">
             <img
               src={SITE_CONFIG.logoUrl}
               alt={settings.company_name}
               loading="eager"
               decoding="async"
-              className="w-full h-full object-contain rounded-lg"
+              className="w-full h-full object-cover object-center scale-[1.04]"
             />
           </span>
-          <span className="hidden sm:flex lg:hidden xl:flex flex-col leading-none">
-            <span className="font-display text-[17px] xl:text-[19px] font-semibold tracking-tight whitespace-nowrap">
-              <span className="text-white">Prince Royal</span>{' '}
-              <span className="italic font-medium text-[#E6C56F]">Travel</span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[14px] sm:text-[18px] xl:text-[20px] font-semibold tracking-tight whitespace-nowrap shrink-0">
+              <span className="text-[#071B3A]">Prince Royal</span>{' '}
+              <span className="italic font-medium text-[#9E7823]">Travel</span>
             </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#DFBA69]/90 mt-0.5">
+            <span className="hidden sm:block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#9E7823] mt-0.5">
               Travel Rental LLC
             </span>
           </span>
         </a>
 
-        {/* Center Navigation (Laptop & Desktop): Preserves Existing 5 Main Navigation Links */}
+        {/* Center Navigation: Royal Navy Blue Links with Subtle Gold Hover & Generous Spacing */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center justify-center gap-3 xl:gap-5 2xl:gap-6 text-[12px] xl:text-[13.5px] font-medium text-white/90 min-w-0"
+          className="hidden xl:flex items-center justify-center gap-5 2xl:gap-7 text-[13.5px] 2xl:text-[14px] font-semibold text-[#071B3A] min-w-0"
         >
           {MAIN_NAVIGATION.map((item) => {
             const isActive =
@@ -256,14 +255,14 @@ export function Navbar() {
                   e.preventDefault();
                   goTo(item.path);
                 }}
-                className={`group relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#F3DC9B] ${
-                  isActive ? 'text-[#F3DC9B] font-semibold' : ''
+                className={`group relative py-2 whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-[#C9A24A] ${
+                  isActive ? 'text-[#9E7823]' : 'text-[#071B3A]'
                 }`}
               >
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#DFBA69] to-[#F7E5A8] origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#C9A24A] origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                   }`}
                 />
@@ -272,9 +271,9 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Controls: Rounded Search Square, Rounded Flag/Currency Selector, CTA (md+), Hamburger Square (<lg) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Search Icon Inside Individual Rounded Square Button */}
+        {/* Right Controls: Search, Currency Selector, Gold Book Your Trip Button, Responsive Menu Trigger */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Search Button */}
           <button
             type="button"
             onClick={() => {
@@ -284,16 +283,16 @@ export function Navbar() {
             }}
             aria-label={searchOpen ? 'Close site search' : 'Search services, fleet & destinations'}
             aria-expanded={searchOpen}
-            className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBA69] ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg border flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] ${
               searchOpen
-                ? 'bg-white/20 border-white/40 text-white'
-                : 'bg-white/[0.09] border-white/15 text-white hover:bg-white/[0.18] hover:border-white/30'
+                ? 'bg-[#071B3A] border-[#071B3A] text-white'
+                : 'bg-[#F5F6F8] border-slate-200 text-[#071B3A] hover:border-[#C9A24A] hover:text-[#9E7823]'
             }`}
           >
-            {searchOpen ? <X className="w-[18px] h-[18px]" /> : <Search className="w-[18px] h-[18px]" />}
+            {searchOpen ? <X className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" /> : <Search className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />}
           </button>
 
-          {/* Currency / Locale Selector Inside Rounded Rectangular Button */}
+          {/* Currency / Locale Selector */}
           <div className="relative shrink-0" ref={currencyRef}>
             <button
               type="button"
@@ -303,14 +302,14 @@ export function Navbar() {
               }}
               aria-label={`Currency & Region: ${activeConfig.code} (${activeConfig.label})`}
               aria-expanded={currencyMenuOpen}
-              className="h-10 px-2.5 rounded-xl bg-white/[0.09] border border-white/15 hover:bg-white/[0.18] hover:border-white/30 text-white inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBA69]"
+              className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-lg bg-[#F5F6F8] border border-slate-200 hover:border-[#C9A24A] text-[#071B3A] inline-flex items-center gap-1.5 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
             >
               <RegionFlagIcon code={activeConfig.flag} />
-              <span className="hidden xl:inline font-mono-num text-xs font-semibold text-white">
+              <span className="hidden sm:inline font-mono-num text-xs font-semibold text-[#071B3A]">
                 {activeConfig.code}
               </span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-white/85 transition-transform duration-200 ${
+                className={`w-3.5 h-3.5 text-[#071B3A]/75 transition-transform duration-200 ${
                   currencyMenuOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
@@ -321,9 +320,9 @@ export function Navbar() {
               <div
                 role="menu"
                 aria-label="Select Currency"
-                className="absolute right-0 mt-2 w-48 rounded-2xl bg-[#063D32]/95 backdrop-blur-xl border border-white/15 shadow-[0_14px_34px_rgba(2,22,18,0.55)] p-1.5 z-50"
+                className="absolute right-0 mt-2 w-52 rounded-xl bg-white border border-slate-200 shadow-[0_14px_34px_rgba(7,27,58,0.14)] p-1.5 z-50 text-[#071B3A]"
               >
-                <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65">
+                <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                   Currency Display
                 </p>
                 {SUPPORTED_CURRENCIES.map((c) => {
@@ -338,10 +337,10 @@ export function Navbar() {
                         setCurrency(c.code as SupportedCurrency);
                         setCurrencyMenuOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-white/18 text-[#F3DC9B] font-semibold'
-                          : 'text-white/90 hover:bg-white/10'
+                          ? 'bg-[#071B3A] text-[#DFBA69] font-semibold'
+                          : 'text-[#071B3A] hover:bg-[#F5F6F8]'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
@@ -358,23 +357,23 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Primary Action Button (Tablet/Laptop/Desktop) */}
+          {/* Primary Gold CTA: Book Your Trip (#C9A24A with Royal Navy #071B3A text) */}
           <div className="hidden md:block shrink-0">
             <CityButton
-              variant="gold"
+              variant="cta"
               icon="calendar"
               onClick={() => {
                 setSearchOpen(false);
                 setCurrencyMenuOpen(false);
                 openBookingModal({ preferredCurrency: currency });
               }}
-              className="h-10 min-h-[40px] px-3.5 xl:px-4 rounded-xl text-xs xl:text-[13px]"
+              className="h-10 min-h-[40px] px-4 rounded-lg bg-[#C9A24A] hover:bg-[#DFBA69] text-[#071B3A] text-xs xl:text-[13px] font-semibold shadow-sm"
             >
               Book Your Trip
             </CityButton>
           </div>
 
-          {/* Hamburger Menu Inside Individual Rounded Square Button (Mobile & Tablet) */}
+          {/* Mobile & Tablet Navigation Trigger */}
           <button
             type="button"
             onClick={() => {
@@ -384,136 +383,140 @@ export function Navbar() {
             }}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="lg:hidden w-10 h-10 rounded-xl bg-white/[0.09] border border-white/15 hover:bg-white/[0.18] hover:border-white/30 text-white inline-flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBA69]"
+            className="xl:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#F5F6F8] border border-slate-200 hover:border-[#C9A24A] text-[#071B3A] inline-flex items-center justify-center transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A]"
           >
-            {mobileOpen ? <X className="w-[18px] h-[18px]" /> : <Menu className="w-[18px] h-[18px]" />}
+            {mobileOpen ? <X className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" /> : <Menu className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />}
           </button>
         </div>
       </div>
 
-      {/* Expandable Glass Search Panel */}
+      {/* Expandable Search Panel (White & Navy Surface) */}
       {searchOpen && (
-        <div className="pointer-events-auto max-w-[1380px] mx-auto mt-2 rounded-2xl bg-[#063D32]/95 backdrop-blur-xl border border-white/15 shadow-[0_16px_40px_rgba(2,22,18,0.55)] p-3.5 sm:p-4 text-white">
-          <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-white/70 absolute left-3.5 pointer-events-none" aria-hidden="true" />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search rental cars, Armenia tours, Airport transfers, packages, Halal dining..."
-              className="w-full h-11 pl-10 pr-10 rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-[#DFBA69]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search query"
-                className="absolute right-3 text-white/70 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[55vh] overflow-y-auto">
-            {filteredResults.length > 0 ? (
-              filteredResults.map((res) => (
+        <div className="border-t border-slate-200 bg-white shadow-[0_14px_34px_rgba(7,27,58,0.1)]">
+          <div className="max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 py-4 text-[#071B3A]">
+            <div className="relative flex items-center">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search rental cars, Armenia tours, Airport transfers, packages, Halal dining..."
+                className="w-full h-11 pl-10 pr-10 rounded-lg bg-[#F5F6F8] border border-slate-200 text-sm text-[#071B3A] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#C9A24A] focus:bg-white"
+              />
+              {searchQuery && (
                 <button
-                  key={res.id}
                   type="button"
-                  onClick={() => goTo(res.path)}
-                  className="text-left p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 hover:border-[#DFBA69]/50 transition-all flex items-center justify-between gap-2 cursor-pointer"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search query"
+                  className="absolute right-3 text-slate-500 hover:text-[#071B3A] cursor-pointer"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#DFBA69]">
-                      {res.category}
-                    </p>
-                    <p className="text-xs sm:text-sm font-semibold text-white truncate">
-                      {res.title}
-                    </p>
-                    <p className="text-[11px] text-white/70 truncate">{res.subtitle}</p>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#DFBA69] shrink-0" aria-hidden="true" />
+                  <X className="w-4 h-4" />
                 </button>
-              ))
-            ) : (
-              <p className="col-span-full text-xs text-white/75 py-3 px-2">
-                No matching tours, vehicles, or services found for &ldquo;{searchQuery}&rdquo;.
-              </p>
-            )}
+              )}
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[55vh] overflow-y-auto">
+              {filteredResults.length > 0 ? (
+                filteredResults.map((res) => (
+                  <button
+                    key={res.id}
+                    type="button"
+                    onClick={() => goTo(res.path)}
+                    className="text-left p-2.5 rounded-lg bg-[#F5F6F8] hover:bg-white border border-slate-200 hover:border-[#C9A24A] transition-all flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9E7823]">
+                        {res.category}
+                      </p>
+                      <p className="text-xs sm:text-sm font-semibold text-[#071B3A] truncate">
+                        {res.title}
+                      </p>
+                      <p className="text-[11px] text-slate-600 truncate">{res.subtitle}</p>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#C9A24A] shrink-0" aria-hidden="true" />
+                  </button>
+                ))
+              ) : (
+                <p className="col-span-full text-xs text-slate-600 py-3 px-2">
+                  No matching tours, vehicles, or services found for &ldquo;{searchQuery}&rdquo;.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Mobile & Tablet Rounded Glass Drawer */}
+      {/* Mobile & Tablet Navigation Drawer */}
       {mobileOpen && (
-        <div className="pointer-events-auto lg:hidden max-w-[1380px] mx-auto mt-2 rounded-2xl bg-[#063D32]/95 backdrop-blur-xl border border-white/15 shadow-[0_16px_40px_rgba(2,22,18,0.55)] px-4 py-4 max-h-[82vh] overflow-y-auto text-white">
-          <div className="space-y-1.5 pb-4 border-b border-white/12">
-            {MAIN_NAVIGATION.map((item) => {
-              const isActive =
-                item.path === '/' ? currentPath === '/' : currentPath === item.path;
-              const NavIcon = NAV_ICONS[item.path] || HomeNavIcon;
-              return (
-                <a
-                  key={item.path}
-                  href={item.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    goTo(item.path);
-                  }}
-                  className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-white/15 text-[#F3DC9B] border border-[#DFBA69]/40'
-                      : 'text-white/90 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <NavIcon
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F3DC9B]' : 'text-[#DFBA69]/90'}`}
-                  />
-                  <span>{item.label}</span>
-                </a>
-              );
-            })}
-          </div>
-
-          <div className="py-3.5 border-b border-white/12 flex items-center justify-between gap-3">
-            <span className="text-xs font-semibold text-white/80 flex items-center gap-1.5">
-              <GlobeCurrencyIcon className="w-4 h-4 text-[#DFBA69]" />
-              Currency Display
-            </span>
-            <div className="flex items-center gap-1.5">
-              {SUPPORTED_CURRENCIES.map((c) => (
-                <button
-                  key={c.code}
-                  type="button"
-                  onClick={() => setCurrency(c.code as SupportedCurrency)}
-                  className={`px-2.5 py-1.5 rounded-lg font-mono-num text-xs font-semibold cursor-pointer ${
-                    currency === c.code
-                      ? 'bg-[#DFBA69] text-[#071B3A]'
-                      : 'bg-white/10 text-white/85 hover:bg-white/20'
-                  }`}
-                >
-                  {c.code}
-                </button>
-              ))}
+        <div className="xl:hidden border-t border-slate-200 bg-white shadow-[0_14px_34px_rgba(7,27,58,0.12)] px-4 py-4 max-h-[82vh] overflow-y-auto text-[#071B3A]">
+          <div className="max-w-[1380px] mx-auto space-y-4">
+            <div className="space-y-1 pb-4 border-b border-slate-200">
+              {MAIN_NAVIGATION.map((item) => {
+                const isActive =
+                  item.path === '/' ? currentPath === '/' : currentPath === item.path;
+                const NavIcon = NAV_ICONS[item.path] || HomeNavIcon;
+                return (
+                  <a
+                    key={item.path}
+                    href={item.path}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      goTo(item.path);
+                    }}
+                    className={`flex items-center gap-3 px-3.5 py-3 rounded-lg text-sm font-semibold transition-colors ${
+                      isActive
+                        ? 'bg-[#071B3A] text-[#DFBA69]'
+                        : 'text-[#071B3A] hover:bg-[#F5F6F8] hover:text-[#9E7823]'
+                    }`}
+                  >
+                    <NavIcon
+                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#DFBA69]' : 'text-[#C9A24A]'}`}
+                    />
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
             </div>
-          </div>
 
-          <div className="pt-4 flex flex-wrap gap-2.5">
-            <CityButton
-              variant="gold"
-              icon="calendar"
-              onClick={() => {
-                setMobileOpen(false);
-                openBookingModal({ preferredCurrency: currency });
-              }}
-              className="w-full rounded-xl"
-            >
-              Book Your Trip
-            </CityButton>
-            <CallNowButton variant="glass" className="flex-1 rounded-xl" />
-            <WhatsAppButton variant="glass" className="flex-1 rounded-xl" />
+            <div className="pb-4 border-b border-slate-200 flex items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-[#071B3A] flex items-center gap-1.5">
+                <GlobeCurrencyIcon className="w-4 h-4 text-[#C9A24A]" />
+                Currency Display
+              </span>
+              <div className="flex items-center gap-1.5">
+                {SUPPORTED_CURRENCIES.map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    onClick={() => setCurrency(c.code as SupportedCurrency)}
+                    className={`px-2.5 py-1.5 rounded-md font-mono-num text-xs font-semibold cursor-pointer border transition-colors ${
+                      currency === c.code
+                        ? 'bg-[#071B3A] text-[#DFBA69] border-[#071B3A]'
+                        : 'bg-[#F5F6F8] text-[#071B3A] border-slate-200 hover:border-[#C9A24A]'
+                    }`}
+                  >
+                    {c.code}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <CityButton
+                variant="cta"
+                icon="calendar"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openBookingModal({ preferredCurrency: currency });
+                }}
+                className="w-full rounded-lg bg-[#C9A24A] hover:bg-[#DFBA69] text-[#071B3A]"
+              >
+                Book Your Trip
+              </CityButton>
+              <CallNowButton variant="navy" className="flex-1 rounded-lg" />
+              <WhatsAppButton variant="animated" className="flex-1 rounded-lg" />
+            </div>
           </div>
         </div>
       )}

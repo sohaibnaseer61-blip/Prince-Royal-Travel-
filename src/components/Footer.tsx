@@ -75,13 +75,29 @@ export function Footer() {
                   {settings.phone_display} (WhatsApp &amp; Voice)
                 </a>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-start gap-2.5">
                 <span className="w-7 h-7 rounded-lg bg-[#071B3A]/75 border border-[#C9A24A]/35 text-[#DFBA69] flex items-center justify-center shrink-0">
                   <MailDuotoneIcon className="w-4 h-4" />
                 </span>
-                <a href={emailHref} className="text-white/90 hover:text-[#DFBA69] transition-colors">
-                  {settings.email}
-                </a>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5">
+                  <a
+                    href="mailto:info@princeroyaltravel.com"
+                    className="text-white/95 hover:text-[#DFBA69] transition-colors font-medium"
+                  >
+                    info@princeroyaltravel.com
+                  </a>
+                  {settings.email &&
+                    settings.email.toLowerCase() !== 'info@princeroyaltravel.com' && (
+                      <>
+                        <span className="text-white/40" aria-hidden="true">
+                          ·
+                        </span>
+                        <a href={emailHref} className="text-white/85 hover:text-[#DFBA69] transition-colors">
+                          {settings.email}
+                        </a>
+                      </>
+                    )}
+                </div>
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="w-7 h-7 rounded-lg bg-[#071B3A]/75 border border-[#C9A24A]/35 text-[#DFBA69] flex items-center justify-center shrink-0">
