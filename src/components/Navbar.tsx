@@ -210,7 +210,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-[45] w-full bg-[#FFFFFF] shadow-[0_2px_14px_rgba(7,27,58,0.06)] text-[#071B3A]">
-      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-5 lg:px-6 xl:px-7 h-[68px] sm:h-[76px] flex items-center justify-between gap-3 sm:gap-4 xl:gap-5">
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-5 lg:px-6 xl:px-7 h-[72px] sm:h-[84px] flex items-center justify-between gap-3 sm:gap-4 xl:gap-5">
         {/* Left Zone: Original Prince Royal Travel Logo & Wordmark */}
         <a
           href="/"
@@ -221,7 +221,7 @@ export function Navbar() {
           aria-label={settings.company_name}
           className="group inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A24A] rounded-xl"
         >
-          <span className="w-9 h-9 sm:w-10 sm:h-10 2xl:w-11 2xl:h-11 rounded-full bg-white ring-1 ring-[#C9A24A]/70 shadow-sm flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="w-12 h-12 sm:w-14 sm:h-14 xl:w-[58px] xl:h-[58px] 2xl:w-16 2xl:h-16 rounded-full bg-white ring-1 ring-[#C9A24A]/70 shadow-sm flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-[1.03]">
             <img
               src={SITE_CONFIG.logoUrl}
               alt={settings.company_name}

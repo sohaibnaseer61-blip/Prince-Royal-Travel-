@@ -71,7 +71,7 @@ export function getWhatsAppUrl(message?: string): string {
 }
 
 export const IMAGES = {
-  heroYerevanTwilight: '/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg',
+  heroYerevanTwilight: '/src/assets/images/hero_armenia_ararat_suv_clean_1796756583883.jpg',
   heroYerevanEveningBanner: '/assets/aistudio/image_1cba6ed4.png',
   footerBackdrop: '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg',
   heroAirportCar: '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg',

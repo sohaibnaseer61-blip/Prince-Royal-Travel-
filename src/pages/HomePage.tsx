@@ -786,10 +786,15 @@ export function HomePage() {
                   <MailDuotoneIcon className="w-4 h-4 text-[#DFBA69]" />
                   <span>{settings.email}</span>
                 </a>
-                <p className="flex items-center gap-2 text-white/70">
-                  <MapPinDuotoneIcon className="w-4 h-4 text-[#DFBA69]" />
-                  <span>{settings.location}</span>
-                </p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=172+Bashinjaghyan+St,+Yerevan,+Armenia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2 text-white/90 hover:text-[#C9A24A] transition-colors"
+                >
+                  <MapPinDuotoneIcon className="w-4 h-4 text-[#DFBA69] shrink-0 mt-0.5" />
+                  <span>Office, 172 Bashinjaghyan St, Yerevan, Armenia.</span>
+                </a>
               </div>
             </div>
 

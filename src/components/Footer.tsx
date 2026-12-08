@@ -99,13 +99,21 @@ export function Footer() {
                     )}
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-start gap-2.5">
                 <span className="w-7 h-7 rounded-lg bg-[#071B3A]/75 border border-[#C9A24A]/35 text-[#DFBA69] flex items-center justify-center shrink-0">
                   <MapPinDuotoneIcon className="w-4 h-4" />
                 </span>
-                <span className="text-white/85">
-                  {settings.location} · {settings.hours}
-                </span>
+                <div className="text-white/90 pt-0.5 space-y-0.5">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=172+Bashinjaghyan+St,+Yerevan,+Armenia"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block hover:text-[#DFBA69] underline-offset-4 hover:underline transition-colors font-medium"
+                  >
+                    Office, 172 Bashinjaghyan St, Yerevan, Armenia.
+                  </a>
+                  <span className="block text-xs text-white/75">{settings.hours}</span>
+                </div>
               </div>
             </div>
 

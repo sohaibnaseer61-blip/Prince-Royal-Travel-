@@ -321,7 +321,7 @@ if (settingsCountRow.count === 0) {
       'hero_description',
       'Operating from Yerevan across Armenia and worldwide—delivering modern airport transfers, luxury & self-drive car rentals, custom holiday packages, and complete business setup support.',
     ],
-    ['hero_image', '/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg'],
+    ['hero_image', '/src/assets/images/hero_armenia_ararat_suv_clean_1796756583883.jpg'],
     ['tiktok_url', 'https://www.tiktok.com/@mr.prince.khokhar?_r=1&_t=ZS-9Bl7aFx2MUh'],
     ['youtube_url', 'https://youtube.com/@princeroyaltravel?si=F9hKFOpApWvTCsXx'],
     ['facebook_url', 'https://www.facebook.com/'],
@@ -332,8 +332,8 @@ if (settingsCountRow.count === 0) {
 }
 
 // Upgrade default hero & fleet / package photos if they are still referencing superseded defaults
-db.prepare("UPDATE site_settings SET value = '/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg' WHERE key = 'hero_image' AND value IN ('/src/assets/images/hero_royal_travel_vista_1796420252047.jpg', '/src/assets/images/hero_armenia_scenic_road_suv_1796421062209.jpg', '/src/assets/images/hero_royal_airliner_luxury_car_1796413169579.webp', '/src/assets/images/hero_royal_jet_luxury_car_1796411104229.webp', '/src/assets/images/hero_armenia_discovery_panorama_1796410449263.webp', '/assets/aistudio/Luxury_World_Tour_with_Hyundai_SUV_9f379a24.png', '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg', '/assets/aistudio/image_1cba6ed4.png', '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
-db.prepare("UPDATE site_pages SET hero_image = '/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg' WHERE slug = '/' AND hero_image IN ('/src/assets/images/hero_royal_travel_vista_1796420252047.jpg', '/src/assets/images/hero_armenia_scenic_road_suv_1796421062209.jpg', '/src/assets/images/hero_royal_airliner_luxury_car_1796413169579.webp', '/src/assets/images/hero_royal_jet_luxury_car_1796411104229.webp', '/src/assets/images/hero_armenia_discovery_panorama_1796410449263.webp', '/assets/aistudio/Luxury_World_Tour_with_Hyundai_SUV_9f379a24.png', '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg', '/assets/aistudio/image_1cba6ed4.png', '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
+db.prepare("UPDATE site_settings SET value = '/src/assets/images/hero_armenia_ararat_suv_clean_1796756583883.jpg' WHERE key = 'hero_image' AND value IN ('/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg', '/src/assets/images/hero_royal_travel_vista_1796420252047.jpg', '/src/assets/images/hero_armenia_scenic_road_suv_1796421062209.jpg', '/src/assets/images/hero_royal_airliner_luxury_car_1796413169579.webp', '/src/assets/images/hero_royal_jet_luxury_car_1796411104229.webp', '/src/assets/images/hero_armenia_discovery_panorama_1796410449263.webp', '/assets/aistudio/Luxury_World_Tour_with_Hyundai_SUV_9f379a24.png', '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg', '/assets/aistudio/image_1cba6ed4.png', '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
+db.prepare("UPDATE site_pages SET hero_image = '/src/assets/images/hero_armenia_ararat_suv_clean_1796756583883.jpg' WHERE slug = '/' AND hero_image IN ('/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg', '/src/assets/images/hero_royal_travel_vista_1796420252047.jpg', '/src/assets/images/hero_armenia_scenic_road_suv_1796421062209.jpg', '/src/assets/images/hero_royal_airliner_luxury_car_1796413169579.webp', '/src/assets/images/hero_royal_jet_luxury_car_1796411104229.webp', '/src/assets/images/hero_armenia_discovery_panorama_1796410449263.webp', '/assets/aistudio/Luxury_World_Tour_with_Hyundai_SUV_9f379a24.png', '/src/assets/images/hero_armenia_mercedes_ararat_1796145345629.jpg', '/assets/aistudio/image_1cba6ed4.png', '/src/assets/images/hero_airport_luxury_car_1795949277737.jpg', '/src/assets/images/hero_yerevan_twilight_1796114942918.jpg')").run();
 db.prepare("UPDATE site_pages SET hero_image = '/src/assets/images/luxury_touring_car_yerevan_1796420255204.jpg' WHERE slug = '/car-rental' AND hero_image = '/src/assets/images/fleet_comfort_sedan_1796114941911.jpg'").run();
 db.prepare("UPDATE site_pages SET hero_image = '/src/assets/images/armenia_alpine_hotel_vista_1796420255978.jpg' WHERE slug = '/armenia-tour-packages' AND hero_image = '/src/assets/images/dest_tsaghkadzor_alpine_1796114941695.jpg'").run();
 db.prepare("UPDATE fleet_listings SET image_url = '/src/assets/images/airport_vip_van_curbside_1796420255974.jpg' WHERE id = 'vans-minibuses' AND image_url = '/src/assets/images/service_vip_transfer_1795639435975.jpg'").run();
@@ -354,7 +354,7 @@ db.prepare("UPDATE site_services SET image_url = '/src/assets/images/halal_dinin
       '1. Home',
       'Travel More... Live Better...',
       'Prince Royal Travel Rental LLC — Luxury & economy car rental, 24/7 EVN airport transfers, Armenia tours, worldwide holiday packages, Halal dining coordination, and business setup from Yerevan.',
-      '/src/assets/images/hero_armenia_car_plane_balanced_1796421645176.jpg',
+      '/src/assets/images/hero_armenia_ararat_suv_clean_1796756583883.jpg',
       'Prince Royal Travel Rental LLC | Yerevan, Armenia — Car Rental, Tours & Travel Desk',
       'Official website of Prince Royal Travel Rental LLC in Yerevan, Armenia. Reserve luxury & economy rental cars, Zvartnots Airport (EVN) transfers, Armenia tour packages, Halal dining coordination, and business setup support.',
     ],
