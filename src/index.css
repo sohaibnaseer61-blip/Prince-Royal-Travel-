@@ -101,6 +101,108 @@
   will-change: opacity, transform;
 }
 
+/* Animated Luxury Mercedes-Benz S-Class Driving Right-to-Left in Footer */
+@keyframes footerCarDrive {
+  0% {
+    transform: translate3d(106vw, 0, 0);
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.94;
+  }
+  92% {
+    opacity: 0.94;
+  }
+  100% {
+    transform: translate3d(-420px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes footerWheelSpinCCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes footerHeadlightGlow {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleX(1.08);
+  }
+}
+
+.animate-footer-car-drive {
+  animation: footerCarDrive 16s linear infinite;
+  will-change: transform, opacity;
+}
+
+.animate-footer-wheel-ccw {
+  transform-box: view-box;
+  animation: footerWheelSpinCCW 0.85s linear infinite;
+  will-change: transform;
+}
+
+.footer-wheel-front {
+  transform-origin: 108px 112px;
+}
+
+.footer-wheel-rear {
+  transform-origin: 354px 112px;
+}
+
+.animate-footer-headlight-glow {
+  background: radial-gradient(
+    ellipse at 100% 50%,
+    rgba(255, 252, 235, 0.72) 0%,
+    rgba(223, 186, 105, 0.34) 45%,
+    transparent 80%
+  );
+  animation: footerHeadlightGlow 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle moving golden light reflection across footer Mercedes-Benz S-Class */
+@keyframes footerCarLightSweep {
+  0% {
+    transform: translate3d(-45%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(55%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.animate-footer-light-sweep {
+  background: linear-gradient(
+    108deg,
+    transparent 25%,
+    rgba(223, 186, 105, 0.22) 45%,
+    rgba(255, 248, 220, 0.34) 50%,
+    rgba(223, 186, 105, 0.18) 55%,
+    transparent 75%
+  );
+  animation: footerCarLightSweep 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -112,9 +214,16 @@
   }
   .animate-hero-kenburns,
   .animate-whatsapp-float,
-  .animate-whatsapp-pulse {
+  .animate-whatsapp-pulse,
+  .animate-footer-light-sweep,
+  .animate-footer-car-drive,
+  .animate-footer-wheel-ccw,
+  .animate-footer-headlight-glow {
     animation: none !important;
     transform: none !important;
+  }
+  .footer-driving-car-layer {
+    display: none !important;
   }
   .reveal-ready {
     opacity: 1 !important;
