@@ -1,7 +1,7 @@
 export function FooterDrivingCar() {
   return (
     <div
-      className="footer-driving-car-layer pointer-events-none select-none absolute inset-x-0 bottom-2 sm:bottom-4 lg:bottom-5 z-[3] h-[110px] sm:h-[135px] lg:h-[155px] overflow-hidden"
+      className="footer-driving-car-layer pointer-events-none select-none absolute inset-x-0 bottom-2 sm:bottom-4 lg:bottom-5 z-[3] h-[110px] sm:h-[135px] lg:h-[155px] overflow-hidden opacity-55 md:opacity-100"
       aria-hidden="true"
     >
       {/* Subtle stone-road ground line for the S-Class */}

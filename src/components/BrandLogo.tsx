@@ -66,7 +66,7 @@ export function BrandLogo({
     return (
       <div className={`group inline-flex items-center gap-3.5 ${className}`}>
         <OfficialLogoMedallion
-          sizeClass="w-20 h-20 sm:w-24 sm:h-24"
+          sizeClass="w-16 h-16 md:w-24 md:h-24"
           ringClass="ring-2 ring-[#DFBA69]/90"
         />
       </div>

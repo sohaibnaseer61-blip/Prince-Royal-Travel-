@@ -1,22 +1,30 @@
 import { useSiteContent } from '../context/SiteContentContext';
+import { useFooterInView } from '../hooks/useFooterInView';
 import { SocialBrandIcon } from './SocialBrandIcons';
 
 /**
- * Homepage-only middle-right floating WhatsApp CTA button.
+ * Homepage-only middle-right (desktop) / safe-area bottom-right (mobile) floating WhatsApp CTA button.
  * Reuses the existing site WhatsApp number and pre-filled message from SiteContentContext.
  */
 export function FloatingWhatsAppButton() {
   const { settings, getWhatsAppHref } = useSiteContent();
+  const footerInView = useFooterInView();
   const href = getWhatsAppHref();
 
   return (
-    <div className="fixed right-2.5 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-40">
+    <div
+      className={`fixed right-[max(0.55rem,env(safe-area-inset-right))] md:right-4 lg:right-6 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-40 transition-all duration-200 ${
+        footerInView
+          ? 'opacity-0 pointer-events-none translate-x-3 md:opacity-100 md:pointer-events-auto md:translate-x-0'
+          : 'opacity-100 translate-x-0'
+      }`}
+    >
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Chat With Us on WhatsApp (${settings.phone_display})`}
-        className="group relative flex items-center justify-center w-11 h-11 sm:w-13 sm:h-13 lg:w-14 lg:h-14 rounded-full animate-whatsapp-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBA69] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071B3A]"
+        className="group relative flex items-center justify-center w-10 h-10 md:w-13 md:h-13 lg:w-14 lg:h-14 rounded-full animate-whatsapp-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFBA69] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071B3A]"
       >
         {/* Subtle emerald pulse halo */}
         <span
@@ -35,14 +43,14 @@ export function FloatingWhatsAppButton() {
           />
           <SocialBrandIcon
             id="whatsapp"
-            className="relative w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 drop-shadow-[0_1px_2px_rgba(7,27,58,0.35)] transition-transform duration-300 group-hover:scale-105"
+            className="relative w-5 h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 drop-shadow-[0_1px_2px_rgba(7,27,58,0.35)] transition-transform duration-300 group-hover:scale-105"
           />
         </span>
 
         {/* Luxury "Chat With Us" hover/focus tooltip */}
         <span
           role="tooltip"
-          className="hidden sm:inline-flex items-center gap-1.5 pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] absolute right-full mr-3.5 px-3.5 py-2 rounded-xl bg-[#071B3A]/95 border border-[#C9A24A]/60 text-white text-xs font-semibold tracking-wide whitespace-nowrap shadow-[0_12px_28px_rgba(4,16,36,0.65)]"
+          className="hidden md:inline-flex items-center gap-1.5 pointer-events-none opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] absolute right-full mr-3.5 px-3.5 py-2 rounded-xl bg-[#071B3A]/95 border border-[#C9A24A]/60 text-white text-xs font-semibold tracking-wide whitespace-nowrap shadow-[0_12px_28px_rgba(4,16,36,0.65)]"
         >
           <span className="text-[#F5DC96]">Chat With Us</span>
           <span

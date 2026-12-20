@@ -9,6 +9,7 @@ export type CityButtonVariant =
   | 'blackWhite'
   | 'navy'
   | 'glass'
+  | 'navyGlass'
   | 'animated'
   | 'cta';
 
@@ -33,6 +34,8 @@ const VARIANT_CLASSES: Record<CityButtonVariant, string> = {
   navy: 'bg-[#071B3A] text-white border border-[#16325F] font-medium shadow-sm hover:bg-[#0D2854] hover:border-[#C9A24A]/65 active:scale-[0.99] rounded-lg',
   glass:
     'bg-white/10 backdrop-blur-md text-white border border-white/25 font-medium shadow-sm hover:bg-white/20 hover:border-white/45 active:scale-[0.99] rounded-lg',
+  navyGlass:
+    'bg-[#071B3A]/90 md:bg-white/10 backdrop-blur-md text-white border border-[#C9A24A]/55 md:border-white/25 font-medium shadow-sm hover:bg-[#0D2854] md:hover:bg-white/20 hover:border-[#DFBA69] md:hover:border-white/45 active:scale-[0.99] rounded-lg',
   animated:
     'group bg-transparent text-[#071B3A] border border-slate-300 font-medium hover:border-[#071B3A] hover:bg-[#071B3A] hover:text-white active:scale-[0.99] rounded-lg',
   cta: 'bg-[#C9A24A] text-[#071B3A] font-semibold shadow-sm hover:bg-[#DFBA69] hover:shadow-md active:scale-[0.99] rounded-xl',
@@ -52,7 +55,7 @@ export function CityButton({
   ariaLabel,
 }: CityButtonProps) {
   const baseClasses =
-    'inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm leading-none whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px]';
+    'inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 py-2.5 text-xs sm:text-sm leading-none whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C59B43] focus-visible:ring-offset-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px]';
 
   const iconEl =
     icon === 'arrow' ? (
