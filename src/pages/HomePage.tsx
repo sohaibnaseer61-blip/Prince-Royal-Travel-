@@ -542,6 +542,55 @@ export function HomePage() {
         </Reveal>
       </section>
 
+      {/* CUSTOMER SCOOTER RENTAL HANDOVER HIGHLIGHT */}
+      <section className="py-14 sm:py-16 bg-[#F5F6F8] border-t border-slate-200">
+        <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
+            <div className="md:col-span-5 lg:col-span-4 bg-[#071B3A] overflow-hidden">
+              <div className="aspect-[3/4] md:aspect-auto md:h-full w-full">
+                <ResilientImage
+                  src="/src/assets/images/scooter_handover_rider_clean_1798016554163.jpg"
+                  alt="Smiling rider standing behind a polished silver Yamaha Jog scooter with helmet and yellow Glovo delivery box on a twilight Yerevan boulevard"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+            <div className="md:col-span-7 lg:col-span-8 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7823]">
+                Customer Handover Highlight · Yerevan, Armenia
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#071B3A] leading-tight">
+                Scooter Rental Handover
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                Ready for everyday city commuting and delivery work across Yerevan. Reliable
+                scooter rentals handed over directly by our local {settings.company_name} team with
+                helmet included and straightforward rental terms.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <CityButton
+                  variant="gold"
+                  onClick={() =>
+                    openBookingModal({
+                      serviceType: 'Scooter Rental',
+                      vehicleType: 'City Scooter',
+                      preferredCurrency: currency,
+                    })
+                  }
+                >
+                  Request Scooter Rental
+                </CityButton>
+                <WhatsAppButton
+                  variant="navy"
+                  label="WhatsApp Desk"
+                  message={`Hello ${settings.company_name}, I would like to inquire about scooter rental in Yerevan (${currency}).`}
+                />
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
       {/* 5. ARMENIA DESTINATIONS & TOUR PACKAGES PREVIEW */}
       <section className="py-16 sm:py-20 bg-[#071B3A] text-white">
         <Reveal className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
