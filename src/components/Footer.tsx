@@ -287,13 +287,6 @@ export function Footer() {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-2 border-t border-white/10 text-[11px] text-white/65">
             <a
-              href="/admin"
-              onClick={(e) => linkClick(e, '/admin')}
-              className="text-[#DFBA69] hover:text-white transition-colors font-medium"
-            >
-              Admin Portal
-            </a>
-            <a
               href="/sitemap.xml"
               target="_blank"
               rel="noopener noreferrer"
@@ -319,13 +312,6 @@ export function Footer() {
             {settings.location}
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <a
-              href="/admin"
-              onClick={(e) => linkClick(e, '/admin')}
-              className="text-[#DFBA69] hover:text-white transition-colors font-medium"
-            >
-              Admin Portal
-            </a>
             <a
               href="/sitemap.xml"
               target="_blank"
